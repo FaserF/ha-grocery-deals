@@ -3,10 +3,12 @@
   <h1>Grocery Deals (for Home Assistant) 🛒🏷️</h1>
   <p><strong>Universal Supermarket Deals & Discount Aggregator for Home Assistant. Automatically aggregates offers across REWE, EDEKA, Lidl, ALDI, and Norma to find the best prices and notify you when your favorite products are on sale!</strong></p>
 
-  [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://hacs.xyz)
+<!-- ha-marketplace:exclude-start -->
+  [![Home Assistant Marketplace (fka HACS) Custom](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://hacs.xyz)
   [![Downloads](https://img.shields.io/github/downloads/FaserF/ha-grocery-deals/latest/grocery_deals.zip?label=Downloads&style=for-the-badge)](https://github.com/FaserF/ha-grocery-deals/releases)
   [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-grocery-deals?style=for-the-badge)](https://github.com/FaserF/ha-grocery-deals/releases)
   [![License](https://img.shields.io/github/license/FaserF/ha-grocery-deals?style=for-the-badge)](LICENSE)
+<!-- ha-marketplace:exclude-end -->
 </div>
 
 ---
@@ -87,11 +89,12 @@
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Installation
 
-### HACS (Recommended)
+### Home Assistant Marketplace (fka HACS) (Recommended)
 
-1. Open **HACS** in Home Assistant.
+1. Open **Home Assistant Marketplace (fka HACS)** in Home Assistant.
 2. Click on the three dots in the top right corner and select **Custom repositories**.
 3. Add `FaserF/ha-grocery-deals` with category **Integration**.
 4. Search for **Grocery Deals**.
@@ -104,6 +107,7 @@
 3. Restart Home Assistant.
 
 ---
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration & Options
 
