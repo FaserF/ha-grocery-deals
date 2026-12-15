@@ -10,5 +10,6 @@
     "SI"
   ],
   "zip_release": true,
-  "filename": "grocery_deals.zip"
+  "filename": "grocery_deals.zip",
+  "homeassistant": "2026.12.0"
 }

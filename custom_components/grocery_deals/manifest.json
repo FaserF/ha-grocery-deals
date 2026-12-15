@@ -1,14 +1,20 @@
 {
   "domain": "grocery_deals",
   "name": "Grocery Deals",
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
+  "connectivity": [
+    "host"
+  ],
   "documentation": "https://github.com/FaserF/ha-grocery-deals",
   "integration_type": "hub",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/FaserF/ha-grocery-deals/issues",
-  "version": "1.0.2-dev0",
-  "quality_scale": "platinum"
+  "quality_scale": "platinum",
+  "version": "1.0.2-dev0"
 }
