@@ -17,7 +17,10 @@
       }
     },
     "error": {
-      "missing_filters": "Bitte gib mindestens ein Filterwort für die Produktüberwachung ein."
+      "missing_filters": "Bitte gib mindestens ein Filterwort für die Produktüberwachung ein.",
+      "cannot_connect": "Verbindung fehlgeschlagen. Bitte Host, Netzwerk oder Dienst prüfen.",
+      "invalid_auth": "Ungültige Zugangsdaten.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "abort": {
       "already_configured": "Der Grocery Deals Hub ist bereits konfiguriert.",

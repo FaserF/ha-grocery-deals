@@ -23,6 +23,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_AUTO_DETECT_PROVIDERS,
     CONF_ENABLED_PROVIDERS,
@@ -53,8 +54,9 @@ def _build_unsupported_section(hass: Any) -> str:
     return f"\n\n### ⚠️ Ignored Supermarket Integrations:\n{items}"
 
 
-class GroceryDealsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class GroceryDealsConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for Grocery Deals."""
+    PRIVACY_STEP_ENABLED = False
 
     VERSION = 1
 
@@ -115,7 +117,7 @@ class GroceryDealsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if not product_filters:
                 errors["base"] = "missing_filters"
             else:
-                return self.async_create_entry(
+                return await self.async_finish_with_privacy(
                     title="Grocery Deals",
                     data={
                         CONF_PRODUCT_FILTERS: product_filters,
@@ -220,7 +222,7 @@ class GroceryDealsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         initial_filters = self._collect_existing_supermarket_filters()
 
         if user_input is not None:
-            return self.async_create_entry(
+            return await self.async_finish_with_privacy(
                 title="Grocery Deals",
                 data={
                     CONF_PRODUCT_FILTERS: initial_filters,
@@ -248,7 +250,7 @@ class GroceryDealsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return GroceryDealsOptionsFlowHandler(config_entry)
 
 
-class GroceryDealsOptionsFlowHandler(config_entries.OptionsFlow):
+class GroceryDealsOptionsFlowHandler(BaseOptionsFlow):
     """Handle options flow for Grocery Deals."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:

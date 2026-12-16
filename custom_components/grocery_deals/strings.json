@@ -17,7 +17,10 @@
       }
     },
     "error": {
-      "missing_filters": "Please enter at least one product filter keyword to track."
+      "missing_filters": "Please enter at least one product filter keyword to track.",
+      "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
+      "invalid_auth": "Invalid authentication credentials.",
+      "unknown": "Unexpected error occurred."
     },
     "abort": {
       "already_configured": "Grocery Deals hub is already configured.",
