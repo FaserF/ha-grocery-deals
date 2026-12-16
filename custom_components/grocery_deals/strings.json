@@ -25,6 +25,9 @@
     "abort": {
       "already_configured": "Grocery Deals hub is already configured.",
       "insufficient_supermarkets": "At least 2 supermarket integrations are required."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
