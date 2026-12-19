@@ -5,3 +5,26 @@ frontend:
   mode: ha-panel
   panel:
     show_in_sidebar: false
+type: ha-integration
+deprecated: false
+ha_integration:
+  domain: grocery_deals
+pages:
+  enabled: true
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
+readme:
+  managed: true
+  owner: FaserF
+  repo_name: ha-grocery-deals
+  title: Grocery Deals
+  tagline: Compare deals & track discounts across REWE, Lidl, EDEKA, ALDI and Norma
+    integration - all in one Home Assistant integration.
+  docs_url: https://faserf.github.io/ha-grocery-deals/
+  banner:
+    mode: capsule
+  quick_links: true
+  show_support: true
+  show_agent_commands: true

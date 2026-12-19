@@ -11,7 +11,7 @@
   "connectivity": [
     "host"
   ],
-  "documentation": "https://github.com/FaserF/ha-grocery-deals",
+  "documentation": "https://faserf.github.io/ha-grocery-deals/",
   "integration_type": "hub",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/FaserF/ha-grocery-deals/issues",
