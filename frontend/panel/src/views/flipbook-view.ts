@@ -117,16 +117,24 @@ export function renderFlipbookView(
   const safeIdx = Math.max(0, Math.min(pageIndex, pages.length - 1));
   const step = twoUp ? 2 : 1;
   const visible = twoUp ? pages.slice(safeIdx, safeIdx + 2) : [pages[safeIdx]];
-  const chapters: Array<{ label: string; firstIdx: number }> = [];
+  const activePage = visible[0];
+  const activePageMeta = storeMap.get(activePage.store);
+  const multiStore = new Set(pages.map((p) => p.store)).size > 1;
+  const chapters: Array<{ label: string; firstIdx: number; store: string; color: string }> = [];
   const seen = new Set<string>();
   pages.forEach((p, idx) => {
     const key = `${p.store}:${p.category}`;
     if (!seen.has(key)) {
       seen.add(key);
-      chapters.push({ label: p.category, firstIdx: idx });
+      const pm = storeMap.get(p.store);
+      chapters.push({
+        label: multiStore ? `${pm?.name || p.store} · ${p.category}` : p.category,
+        firstIdx: idx,
+        store: p.store,
+        color: pm?.primary || "#cc071e",
+      });
     }
   });
-  const activePage = visible[0];
   const prevDisabled = safeIdx <= 0;
   const nextDisabled = safeIdx + step >= pages.length;
 
@@ -136,7 +144,8 @@ export function renderFlipbookView(
         ${chapters.map(
           (ch) => html`
             <button
-              class="gh-chapter ${activePage.category === ch.label ? "active" : ""}"
+              class="gh-chapter ${activePage.store === ch.store && activePage.category === ch.label.replace(/^.*·\s*/, "") ? "active" : ""}"
+              style=${activePage.store === ch.store ? `--gh-store-primary:${activePageMeta?.primary || ch.color};` : ""}
               @click=${() => cb.onPageChange(ch.firstIdx)}
             >
               ${ch.label}
@@ -146,7 +155,7 @@ export function renderFlipbookView(
       </div>
 
       <div class="gh-spread ${twoUp && visible.length > 1 ? "two-up" : ""}">
-        ${visible.map((page) => {
+        ${visible.map((page, visIdx) => {
           const meta = storeMap.get(page.store);
           const headStyle = meta
             ? `--gh-store-primary:${meta.primary};--gh-store-accent:${meta.accent};`
@@ -169,7 +178,7 @@ export function renderFlipbookView(
               </div>
               <footer class="gh-page-foot">
                 <span>${meta?.name || page.store} Digital Prospekt</span>
-                <span>Seite ${page.page} / ${pages.length}</span>
+                <span>Seite ${safeIdx + visIdx + 1} / ${pages.length}</span>
               </footer>
             </section>
           `;

@@ -4110,21 +4110,28 @@ function Ot(e, t, n, r, i, a) {
         No flyer offers available yet. Connect a supermarket in <b>Config</b> or press <b>Refresh</b>.
       </div>
     `;
-	let o = Math.max(0, Math.min(t, e.length - 1)), s = n ? 2 : 1, c = n ? e.slice(o, o + 2) : [e[o]], l = [], u = /* @__PURE__ */ new Set();
+	let o = Math.max(0, Math.min(t, e.length - 1)), s = n ? 2 : 1, c = n ? e.slice(o, o + 2) : [e[o]], l = c[0], u = r.get(l.store), d = new Set(e.map((e) => e.store)).size > 1, f = [], p = /* @__PURE__ */ new Set();
 	e.forEach((e, t) => {
 		let n = `${e.store}:${e.category}`;
-		u.has(n) || (u.add(n), l.push({
-			label: e.category,
-			firstIdx: t
-		}));
+		if (!p.has(n)) {
+			p.add(n);
+			let i = r.get(e.store);
+			f.push({
+				label: d ? `${i?.name || e.store} · ${e.category}` : e.category,
+				firstIdx: t,
+				store: e.store,
+				color: i?.primary || "#cc071e"
+			});
+		}
 	});
-	let d = c[0], f = o <= 0, p = o + s >= e.length;
+	let m = o <= 0, h = o + s >= e.length;
 	return j`
     <div class="gh-flyer-shell">
       <div class="gh-chapters">
-        ${l.map((e) => j`
+        ${f.map((e) => j`
             <button
-              class="gh-chapter ${d.category === e.label ? "active" : ""}"
+              class="gh-chapter ${l.store === e.store && l.category === e.label.replace(/^.*·\s*/, "") ? "active" : ""}"
+              style=${l.store === e.store ? `--gh-store-primary:${u?.primary || e.color};` : ""}
               @click=${() => a.onPageChange(e.firstIdx)}
             >
               ${e.label}
@@ -4133,25 +4140,25 @@ function Ot(e, t, n, r, i, a) {
       </div>
 
       <div class="gh-spread ${n && c.length > 1 ? "two-up" : ""}">
-        ${c.map((t) => {
-		let n = r.get(t.store);
+        ${c.map((t, n) => {
+		let s = r.get(t.store);
 		return j`
-            <section class="gh-page" style=${n ? `--gh-store-primary:${n.primary};--gh-store-accent:${n.accent};` : ""}>
+            <section class="gh-page" style=${s ? `--gh-store-primary:${s.primary};--gh-store-accent:${s.accent};` : ""}>
               <header class="gh-page-head">
                 <div>
-                  <div class="gh-page-brand">${n?.name || t.store}</div>
+                  <div class="gh-page-brand">${s?.name || t.store}</div>
                   <div class="gh-page-cat">${t.category}</div>
                 </div>
                 <div class="gh-page-cat">
-                  ${n?.valid_until ? `Gültig bis ${n.valid_until}` : "Wochenangebote"}
+                  ${s?.valid_until ? `Gültig bis ${s.valid_until}` : "Wochenangebote"}
                 </div>
               </header>
               <div class="gh-page-grid">
                 ${t.items.map((e) => Dt(e, i, a, r.get(e.provider)))}
               </div>
               <footer class="gh-page-foot">
-                <span>${n?.name || t.store} Digital Prospekt</span>
-                <span>Seite ${t.page} / ${e.length}</span>
+                <span>${s?.name || t.store} Digital Prospekt</span>
+                <span>Seite ${o + n + 1} / ${e.length}</span>
               </footer>
             </section>
           `;
@@ -4161,7 +4168,7 @@ function Ot(e, t, n, r, i, a) {
       <div class="gh-nav-bar">
         <button
           class="gh-nav-btn"
-          ?disabled=${f}
+          ?disabled=${m}
           @click=${() => a.onPageChange(Math.max(0, o - s))}
         >
           ← Zurück
@@ -4182,7 +4189,7 @@ function Ot(e, t, n, r, i, a) {
         </span>
         <button
           class="gh-nav-btn"
-          ?disabled=${p}
+          ?disabled=${h}
           @click=${() => a.onPageChange(Math.min(e.length - 1, o + s))}
         >
           Weiter →
