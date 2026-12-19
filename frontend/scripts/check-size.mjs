@@ -1,7 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const PANEL_FILE = "../custom_components/grocery_deals/static/panel/grocery-deals-panel.js";
+const PANEL_FILE = "../custom_components/grocery_hub/static/panel/grocery-hub-panel.js";
 const MAX_BR_KB = 95;
 
 const gz = join(process.cwd(), `${PANEL_FILE}.gz`);

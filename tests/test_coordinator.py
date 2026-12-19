@@ -1,4 +1,4 @@
-"""Tests for Grocery Deals coordinator, aggregation and sensors."""
+"""Tests for Grocery Hub coordinator aggregation and comparison."""
 
 from __future__ import annotations
 
@@ -7,15 +7,18 @@ from unittest.mock import MagicMock, patch
 import pytest
 from homeassistant.core import HomeAssistant
 
-from custom_components.grocery_deals.const import CONF_PRODUCT_FILTERS
-from custom_components.grocery_deals.coordinator import (
-    GroceryDealsCoordinator,
-    parse_price_value,
+from custom_components.grocery_hub.const import (
+    CONF_PRODUCT_FILTERS,
+    CONF_PROVIDER_TYPE,
+    DOMAIN,
+    PROVIDER_HUB,
 )
+from custom_components.grocery_hub.hub_coordinator import GroceryHubCoordinator
+from custom_components.grocery_hub.models import build_offer, parse_price_value
 
 
-def test_parse_price_value():
-    """Test price string parsing."""
+def test_parse_price_value() -> None:
+    """Test EUR price string parsing."""
     assert parse_price_value("1,49 €") == 1.49
     assert parse_price_value("0.88") == 0.88
     assert parse_price_value("3,99 € / 1 kg") == 3.99
@@ -24,80 +27,61 @@ def test_parse_price_value():
 
 
 @pytest.mark.asyncio
-async def test_coordinator_aggregation(hass: HomeAssistant):
-    """Test offer collection and price comparison."""
+async def test_hub_coordinator_aggregation(hass: HomeAssistant) -> None:
+    """Test in-memory aggregation and cross-store best-price comparison."""
     entry = MagicMock()
-    entry.data = {
-        CONF_PRODUCT_FILTERS: ["Monster Energy", "Butter"],
-    }
-    entry.options = {}
+    entry.entry_id = "hub_1"
+    entry.data = {CONF_PROVIDER_TYPE: PROVIDER_HUB}
+    entry.options = {CONF_PRODUCT_FILTERS: ["Monster Energy", "Butter"]}
 
     with patch("homeassistant.helpers.storage.Store.async_load", return_value=None):
-        coordinator = GroceryDealsCoordinator(hass, entry)
+        hub = GroceryHubCoordinator(hass, entry)
 
-    mock_rewe_entry = MagicMock()
-    mock_rewe_entry.entry_id = "rewe_1"
-    mock_rewe_entry.title = "REWE Markt Zorneding"
-    mock_rewe_entry.state = "loaded"
+    rewe_coord = MagicMock()
+    rewe_coord.provider_key = "rewe"
+    rewe_coord.get_catalog_offers.return_value = [
+        build_offer(
+            provider="rewe",
+            entry_id="rewe_1",
+            market_title="REWE Markt",
+            title="Monster Energy Drink 0,5l",
+            price_raw="1,19 €",
+            old_price_raw="1,69 €",
+            category="Getränke",
+        ),
+        build_offer(
+            provider="rewe",
+            entry_id="rewe_1",
+            market_title="REWE Markt",
+            title="Kerrygold Butter 250g",
+            price_raw="1,79 €",
+            category="Molkerei",
+        ),
+    ]
 
-    mock_lidl_entry = MagicMock()
-    mock_lidl_entry.entry_id = "lidl_1"
-    mock_lidl_entry.title = "Lidl Filiale"
-    mock_lidl_entry.state = "loaded"
+    lidl_coord = MagicMock()
+    lidl_coord.provider_key = "lidl"
+    lidl_coord.get_catalog_offers.return_value = [
+        build_offer(
+            provider="lidl",
+            entry_id="lidl_1",
+            market_title="Lidl Filiale",
+            title="Monster Energy Dose",
+            price_raw="0,88 €",
+            category="Aktion",
+        )
+    ]
 
-    with patch.object(
-        coordinator,
-        "get_configured_providers",
-        return_value={"rewe": [mock_rewe_entry], "lidl": [mock_lidl_entry]},
-    ):
-        mock_rewe_coord = MagicMock()
-        mock_rewe_coord.data = {
-            "discounts": [
-                {
-                    "product": "Monster Energy Drink 0,5l",
-                    "price": "1,19 €",
-                    "base_price": "1 l = 2,38 €",
-                    "category": "Getränke",
-                },
-                {
-                    "product": "Kerrygold Butter 250g",
-                    "price": "1,79 €",
-                    "base_price": "1 kg = 7,16 €",
-                    "category": "Molkerei",
-                },
-            ]
-        }
+    hass.data[DOMAIN] = {"providers": {"rewe_1": rewe_coord, "lidl_1": lidl_coord}}
 
-        mock_lidl_coord = MagicMock()
-        mock_lidl_coord.data = {
-            "offers": [
-                {
-                    "title": "Monster Energy Dose",
-                    "price": "0,88 €",
-                    "subtitle": "500ml",
-                    "category": "Aktion",
-                }
-            ]
-        }
+    with patch("homeassistant.helpers.storage.Store.async_save", return_value=None):
+        data = await hub._async_update_data()
 
-        hass.data = {
-            "rewe": {"rewe_1": mock_rewe_coord},
-            "lidl": {"lidl_1": mock_lidl_coord},
-        }
-
-        data = await coordinator._async_update_data()
-
-        assert "filters" in data
-        monster_deal = data["filters"]["Monster Energy"]
-        assert monster_deal["on_sale"] is True
-        assert monster_deal["match_count"] == 2
-        # Lidl is cheapest (0.88 vs 1.19)
-        assert monster_deal["best_price"] == "0,88 €"
-        assert monster_deal["best_store"] == "Lidl Filiale"
-        assert set(monster_deal["on_sale_stores"]) == {"Lidl", "REWE"}
-
-        butter_deal = data["filters"]["Butter"]
-        assert butter_deal["on_sale"] is True
-        assert butter_deal["match_count"] == 1
-        assert butter_deal["best_price"] == "1,79 €"
-        assert butter_deal["best_store"] == "REWE Markt Zorneding"
+    assert data["total_offers"] == 3
+    monster = data["filters"]["Monster Energy"]
+    assert monster["on_sale"] is True
+    assert monster["match_count"] == 2
+    assert monster["best_price"] == 0.88
+    assert monster["best_store"] == "Lidl"
+    assert set(monster["on_sale_stores"]) == {"Lidl", "REWE"}
+    assert data["filters"]["Butter"]["on_sale"] is True

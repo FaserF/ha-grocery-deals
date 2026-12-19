@@ -1,0 +1,20 @@
+refresh_all:
+  name: Refresh all stores
+  description: Refresh offers across all connected supermarket providers and rebuild the Grocery Hub catalog.
+
+activate_coupon:
+  name: Activate coupon
+  description: Activate a digital loyalty coupon (e.g. Lidl Plus) by coupon ID.
+  fields:
+    coupon_id:
+      name: Coupon ID
+      description: Identifier of the coupon to activate.
+      required: true
+      selector:
+        text:
+    entry_id:
+      name: Config Entry ID
+      description: Optional provider config entry ID.
+      required: false
+      selector:
+        text:

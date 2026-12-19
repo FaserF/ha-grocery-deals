@@ -1,5 +1,5 @@
 {
-  "name": "Grocery Deals",
+  "name": "Grocery Hub",
   "render_readme": true,
   "country": [
     "AT",
@@ -10,6 +10,6 @@
     "SI"
   ],
   "zip_release": true,
-  "filename": "grocery_deals.zip",
+  "filename": "grocery_hub.zip",
   "homeassistant": "2026.12.0"
 }

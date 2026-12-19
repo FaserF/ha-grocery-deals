@@ -1,0 +1,95 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Grocery Hub Setup",
+        "description": "Add the central Grocery Hub or connect a supermarket provider.",
+        "menu_options": {
+          "hub": "Grocery Hub (Central Aggregator & Blätterkatalog)",
+          "rewe": "REWE (Offers, Bonus & Loyalty QR)",
+          "edeka": "EDEKA / Netto Marken-Discount",
+          "lidl": "Lidl & Lidl Plus (Offers, Coupons & QR)",
+          "aldi": "ALDI (Nord & Süd Flyers)",
+          "norma": "Norma (Offers, Coupons & QR)",
+          "penny": "PENNY (eBon Digital Receipts)"
+        }
+      },
+      "hub": {
+        "title": "Configure Grocery Hub",
+        "data": {
+          "product_filters": "Watchlist keywords (comma-separated)",
+          "update_interval": "Update interval (hours)",
+          "show_in_sidebar": "Show Grocery Hub in sidebar",
+          "auto_detect_providers": "Auto-include all connected stores",
+          "default_todo_entity": "Default Shopping List (todo.*)"
+        }
+      },
+      "rewe": {
+        "title": "Add REWE Market",
+        "data": {
+          "zip_code": "ZIP Code",
+          "market_id": "Market ID (optional)",
+          "card_number": "Loyalty / Bonus Card Number (optional)"
+        }
+      },
+      "edeka": {
+        "title": "Add EDEKA / Netto Market",
+        "data": {
+          "market_id": "Market ID",
+          "is_netto": "Netto Marken-Discount market",
+          "card_number": "PAYBACK / Loyalty Card Number (optional)"
+        }
+      },
+      "lidl": {
+        "title": "Add Lidl Store",
+        "data": {
+          "country": "Country code (e.g. DE, AT, CH)",
+          "store_key": "Store Key",
+          "refresh_token": "Lidl Plus Refresh Token (optional)",
+          "card_number": "Loyalty Card Number (optional)"
+        }
+      },
+      "aldi": {
+        "title": "Add ALDI Region",
+        "data": {
+          "region": "ALDI Region (sued / nord)"
+        }
+      },
+      "norma": {
+        "title": "Add Norma Store",
+        "data": {
+          "market_id": "Store ID",
+          "card_number": "Loyalty Card Number (optional)"
+        }
+      },
+      "penny": {
+        "title": "Add PENNY eBons",
+        "data": {
+          "rewe_id": "REWE/PENNY Account ID (optional)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Grocery Hub Options",
+        "data": {
+          "product_filters": "Watchlist keywords (comma-separated)",
+          "update_interval": "Update interval (hours)",
+          "show_in_sidebar": "Show Grocery Hub in sidebar",
+          "auto_detect_providers": "Auto-include all connected stores",
+          "default_todo_entity": "Default Shopping List (todo.*)",
+          "card_number": "Loyalty Card Number",
+          "auto_activate_coupons": "Auto-activate Lidl Plus coupons"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_entries_migrated": {
+      "title": "Migrated {count} legacy supermarket entries to Grocery Hub",
+      "description": "The following legacy integrations were automatically migrated and disabled: {sources}. Please verify your stores in the Grocery Hub panel."
+    }
+  }
+}

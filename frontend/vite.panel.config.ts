@@ -5,13 +5,13 @@ import { haRepoMetaPlugin } from "@faserf/ha-ui/vite-repo-meta";
 export default defineConfig({
   base: "./",
   build: {
-    outDir: "../custom_components/grocery_deals/static/panel",
+    outDir: "../custom_components/grocery_hub/static/panel",
     emptyOutDir: true,
     target: "es2021",
     lib: {
       entry: "panel/src/index.ts",
       formats: ["es"],
-      fileName: () => "grocery-deals-panel.js",
+      fileName: () => "grocery-hub-panel.js",
     },
     rollupOptions: {
       output: {

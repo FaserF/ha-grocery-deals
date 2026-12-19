@@ -1,0 +1,95 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Grocery Hub Einrichtung",
+        "description": "Zentralen Grocery Hub hinzufügen oder einen Supermarkt verbinden.",
+        "menu_options": {
+          "hub": "Grocery Hub (Zentraler Aggregator & Blätterkatalog)",
+          "rewe": "REWE (Angebote, Bonus & Treue-QR)",
+          "edeka": "EDEKA / Netto Marken-Discount",
+          "lidl": "Lidl & Lidl Plus (Angebote, Coupons & QR)",
+          "aldi": "ALDI (Nord & Süd Prospekte)",
+          "norma": "Norma (Angebote, Coupons & QR)",
+          "penny": "PENNY (eBon Digitale Kassenbons)"
+        }
+      },
+      "hub": {
+        "title": "Grocery Hub konfigurieren",
+        "data": {
+          "product_filters": "Watchlist-Suchbegriffe (kommagetrennt)",
+          "update_interval": "Aktualisierungsintervall (Stunden)",
+          "show_in_sidebar": "Grocery Hub in Seitenleiste anzeigen",
+          "auto_detect_providers": "Alle verbundenen Märkte automatisch einbinden",
+          "default_todo_entity": "Standard-Einkaufsliste (todo.*)"
+        }
+      },
+      "rewe": {
+        "title": "REWE Markt hinzufügen",
+        "data": {
+          "zip_code": "PLZ",
+          "market_id": "Markt-ID (optional)",
+          "card_number": "Kunden- / Bonuskartennummer (optional)"
+        }
+      },
+      "edeka": {
+        "title": "EDEKA / Netto Markt hinzufügen",
+        "data": {
+          "market_id": "Markt-ID",
+          "is_netto": "Netto Marken-Discount Markt",
+          "card_number": "PAYBACK- / Kundenkartennummer (optional)"
+        }
+      },
+      "lidl": {
+        "title": "Lidl Filiale hinzufügen",
+        "data": {
+          "country": "Ländercode (z. B. DE, AT, CH)",
+          "store_key": "Filialschlüssel",
+          "refresh_token": "Lidl Plus Refresh Token (optional)",
+          "card_number": "Kundenkartennummer (optional)"
+        }
+      },
+      "aldi": {
+        "title": "ALDI Region hinzufügen",
+        "data": {
+          "region": "ALDI Region (sued / nord)"
+        }
+      },
+      "norma": {
+        "title": "Norma Filiale hinzufügen",
+        "data": {
+          "market_id": "Filial-ID",
+          "card_number": "Kundenkartennummer (optional)"
+        }
+      },
+      "penny": {
+        "title": "PENNY eBons hinzufügen",
+        "data": {
+          "rewe_id": "REWE/PENNY Konto-ID (optional)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Grocery Hub Optionen",
+        "data": {
+          "product_filters": "Watchlist-Suchbegriffe (kommagetrennt)",
+          "update_interval": "Aktualisierungsintervall (Stunden)",
+          "show_in_sidebar": "Grocery Hub in Seitenleiste anzeigen",
+          "auto_detect_providers": "Alle verbundenen Märkte automatisch einbinden",
+          "default_todo_entity": "Standard-Einkaufsliste (todo.*)",
+          "card_number": "Kundenkartennummer",
+          "auto_activate_coupons": "Lidl Plus Coupons automatisch aktivieren"
+        }
+      }
+    }
+  },
+  "issues": {
+    "legacy_entries_migrated": {
+      "title": "{count} alte Supermarkt-Einträge in Grocery Hub migriert",
+      "description": "Folgende bisherige Integrationen wurden automatisch übernommen und deaktiviert: {sources}. Bitte prüfe deine Märkte im Grocery Hub Panel."
+    }
+  }
+}

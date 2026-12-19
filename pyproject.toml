@@ -1,7 +1,7 @@
 [project]
-name = "ha-grocery-deals"
-version = "1.0.2-dev0"
-description = "Home Assistant integration for Grocery Deals supermarket price comparison and discount aggregator."
+name = "ha-grocery-hub"
+version = "2.0.0-dev0"
+description = "Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for REWE, EDEKA/Netto, Lidl (+ Lidl Plus), ALDI Nord/Süd, Norma, and PENNY."
 authors = [
     {name = "FaserF", email = "github@fabiseitz.de"}
 ]
@@ -34,7 +34,6 @@ disallow_untyped_calls = false
 disallow_untyped_decorators = false
 disallow_untyped_defs = true
 disable_error_code = ["misc", "call-arg", "import-untyped"]
-
 
 [tool.pytest.ini_options]
 testpaths = [

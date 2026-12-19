@@ -1,4 +1,4 @@
-"""Fixtures for REWE Discounts tests."""
+"""Fixtures for Grocery Hub tests."""
 
 import sys
 import types
@@ -12,11 +12,13 @@ if sys.platform == "win32":
     fcntl.ioctl = lambda *args, **kwargs: 0  # type: ignore[attr-defined]
     sys.modules["fcntl"] = fcntl
 
-    # Also bypass pytest-socket on Windows to allow loopback socketpairs
-    import pytest_socket
+    try:
+        import pytest_socket
 
-    pytest_socket.disable_socket = lambda *args, **kwargs: None
-    pytest_socket.enable_socket()
+        pytest_socket.disable_socket = lambda *args, **kwargs: None
+        pytest_socket.enable_socket()
+    except ImportError:
+        pass
 
 
 @pytest.fixture(autouse=True)
