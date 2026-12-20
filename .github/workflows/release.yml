@@ -76,7 +76,7 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FaserF/repo-template/.github/workflows/reusable-release.yml@v1
+    uses: FaserF/repo-template/.github/workflows/reusable-release.yml@v2
     with:
       tag_name: ${{ github.event_name == 'push' && github.ref_name || '' }}
       channel: ${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'stable' }}
@@ -89,3 +89,45 @@ jobs:
       custom_message: ${{ github.event_name == 'workflow_dispatch' && inputs.custom_message || '' }}
       post_dev_bump: ${{ github.event_name == 'workflow_dispatch' && inputs.post_dev_bump || 'auto' }}
     secrets: inherit
+
+  bundle-certs:
+    name: Bundle REWE mTLS Certificates into Release
+    needs: [release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install certificate extraction dependencies
+        run: pip install curl_cffi cryptography
+
+      - name: Fetch APK, extract certs, and inject into release zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event_name == 'push' && github.ref_name || '' }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release list --repo "$REPO" --limit 1 --json tagName --jq '.[0].tagName')
+          fi
+          python .github/scripts/fetch_rewe_apk.py rewe.apk
+          mkdir -p extracted_certs
+          python .github/scripts/extract_rewe_certs.py rewe.apk extracted_certs
+          test -s extracted_certs/client.pem && test -s extracted_certs/client.key
+          mkdir -p release_work
+          gh release download "$TAG" --repo "$REPO" --pattern "grocery_hub.zip" --dir release_work --clobber
+          mkdir -p release_work/unpacked/certs
+          unzip -q -o release_work/grocery_hub.zip -d release_work/unpacked
+          cp -f extracted_certs/client.pem release_work/unpacked/certs/rewe_client.pem
+          cp -f extracted_certs/client.key release_work/unpacked/certs/rewe_client.key
+          (cd release_work/unpacked && zip -q -r ../grocery_hub.zip .)
+          unzip -l release_work/grocery_hub.zip | grep -q "certs/rewe_client.pem"
+          unzip -l release_work/grocery_hub.zip | grep -q "certs/rewe_client.key"
+          gh release upload "$TAG" release_work/grocery_hub.zip --repo "$REPO" --clobber
