@@ -23,5 +23,7 @@ if sys.platform == "win32":
 
 @pytest.fixture(autouse=True)
 async def enable_custom_integrations(hass):
-    """Enable custom integrations to be loaded in tests."""
+    """Enable custom integrations and mark frontend/panel_custom loaded in tests."""
     hass.data.pop("custom_components", None)
+    hass.config.components.add("frontend")
+    hass.config.components.add("panel_custom")
