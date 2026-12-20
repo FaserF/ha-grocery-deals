@@ -36,8 +36,6 @@ Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for R
 <!-- readme:docs-end -->
 
 <!-- readme:custom-start -->
-<!-- ha-marketplace:exclude-end -->
-
 Unified Home Assistant Supermarket Hub & **Simulated Digital *Blätterkatalog*** Web UI consolidating **REWE**, **EDEKA / Netto Marken-Discount**, **Lidl (+ Lidl Plus)**, **ALDI (Nord & Süd)**, **Norma**, and **PENNY (eBons)** into a single integration.
 
 > [!NOTE]
