@@ -21,12 +21,12 @@
   "issue_tracker": "https://github.com/FaserF/ha-grocery-deals/issues",
   "quality_scale": "platinum",
   "requirements": [
-    "curl_cffi>=0.16.3",
+    "curl_cffi==0.17.1",
     "faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.8.0/faserf_ha_templates-2.8.0-py3-none-any.whl",
-    "lidl-plus>=0.3.5",
-    "pydantic>=2.10.0",
-    "pypdf>=6.18.1",
-    "qrcode[pil]>=8.0"
+    "lidl-plus==0.3.5",
+    "pydantic==2.14.4",
+    "pypdf==7.4.2",
+    "qrcode[pil]==8.3.1"
   ],
   "version": "2.0.0-dev0"
 }
