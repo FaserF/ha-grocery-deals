@@ -196,8 +196,8 @@ def _schedule_ecosystem_registration(
             )
 
             await async_register_with_ha_sentinel(hass, entry, counters_fn=_counters)
-        except ImportError:
-            _LOGGER.debug("HA Sentinel discovery helper unavailable")
+        except Exception as err:
+            _LOGGER.debug("HA Sentinel discovery helper skipped: %s", err)
 
     entry.async_create_background_task(
         hass, _register(), f"{DOMAIN}_ecosystem_{entry.entry_id}"
