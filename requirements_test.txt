@@ -1,5 +1,5 @@
-curl_cffi>=0.16.3
-pydantic>=2.10.0
-pypdf>=6.18.1
-qrcode[pil]>=8.0
+curl_cffi==0.17.1
+pydantic==2.14.4
+pypdf==7.4.2
+qrcode[pil]==8.3.1
 faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.8.0/faserf_ha_templates-2.8.0-py3-none-any.whl
