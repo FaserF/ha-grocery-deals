@@ -19,6 +19,7 @@ from .const import (
     CONF_PRODUCT_FILTERS,
     CONF_PROVIDER_TYPE,
     CONF_SHOW_IN_SIDEBAR,
+    CONF_SYNC_RECEIPTS_FINANCE_HUB,
     CONF_UPDATE_INTERVAL,
     CONF_ZIP_CODE,
     DEFAULT_SHOW_IN_SIDEBAR,
@@ -273,6 +274,9 @@ class GroceryHubOptionsFlow(config_entries.OptionsFlow):
                 new_opts[CONF_DEFAULT_TODO_ENTITY] = str(
                     user_input.get(CONF_DEFAULT_TODO_ENTITY, "")
                 )
+                new_opts[CONF_SYNC_RECEIPTS_FINANCE_HUB] = bool(
+                    user_input.get(CONF_SYNC_RECEIPTS_FINANCE_HUB, True)
+                )
                 new_opts[CONF_ENABLED_PROVIDERS] = list(
                     user_input.get(CONF_ENABLED_PROVIDERS, ALL_PROVIDERS)
                 )
@@ -314,6 +318,10 @@ class GroceryHubOptionsFlow(config_entries.OptionsFlow):
                         CONF_DEFAULT_TODO_ENTITY,
                         default=opts.get(CONF_DEFAULT_TODO_ENTITY, ""),
                     ): str,
+                    vol.Optional(
+                        CONF_SYNC_RECEIPTS_FINANCE_HUB,
+                        default=opts.get(CONF_SYNC_RECEIPTS_FINANCE_HUB, True),
+                    ): bool,
                 }
             )
         else:

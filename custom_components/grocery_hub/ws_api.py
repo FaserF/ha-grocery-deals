@@ -35,6 +35,7 @@ def async_register_ws_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_add_to_todo)
     websocket_api.async_register_command(hass, ws_toggle_watchlist)
     websocket_api.async_register_command(hass, ws_refresh)
+    websocket_api.async_register_command(hass, ws_sync_receipts)
 
 
 @websocket_api.websocket_command(
@@ -130,8 +131,8 @@ def ws_compare(
 @websocket_api.websocket_command(
     {vol.Required("type"): "grocery_hub/loyalty"}  # type: ignore[dict-item]
 )
-@callback
-def ws_loyalty(
+@websocket_api.async_response
+async def ws_loyalty(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
@@ -156,12 +157,19 @@ def ws_loyalty(
                 c_dict["image_url"] = f"/api/image_proxy/{entity_id}?token={token}"
         cards.append(c_dict)
 
+    from .finance_sync import (
+        async_load_synced_receipt_ids,
+        is_finance_hub_available,
+    )
+
     connection.send_result(
         msg["id"],
         {
             "cards": cards,
             "coupons": [c.to_dict() for c in hub.get_all_coupons()],
             "receipts": [r.to_dict() for r in hub.get_all_receipts()],
+            "finance_hub_available": is_finance_hub_available(hass),
+            "synced_receipt_ids": sorted(await async_load_synced_receipt_ids(hass)),
         },
     )
 
@@ -294,3 +302,28 @@ async def ws_refresh(
     if hub:
         await hub.async_request_refresh()
     connection.send_result(msg["id"], {"ok": True, "scope": target_id or PROVIDER_HUB})
+
+
+@websocket_api.websocket_command(
+    {  # type: ignore[arg-type]
+        vol.Required("type"): "grocery_hub/sync_receipts",  # type: ignore[dict-item]
+        vol.Optional("force", default=False): bool,  # type: ignore[dict-item]
+    }
+)
+@websocket_api.async_response
+async def ws_sync_receipts(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Manually push supermarket receipts to Finance Hub."""
+    from .finance_sync import async_sync_receipts_to_finance_hub
+
+    hub = _get_hub(hass)
+    if hub is None:
+        connection.send_error(msg["id"], "not_found", "Grocery Hub not configured")
+        return
+    res = await async_sync_receipts_to_finance_hub(
+        hass, hub, force=bool(msg.get("force", False))
+    )
+    connection.send_result(msg["id"], res)

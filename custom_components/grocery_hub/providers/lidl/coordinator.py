@@ -1,4 +1,4 @@
-"""Lidl & Lidl Plus provider coordinator for Grocery Hub."""
+"""Lidl & Lidl Plus provider coordinator with ticket caching for Grocery Hub."""
 
 from __future__ import annotations
 
@@ -9,7 +9,15 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from ...models import CatalogOffer, CouponInfo, LoyaltyCardInfo, build_offer
+from ...models import (
+    CatalogOffer,
+    CouponInfo,
+    LoyaltyCardInfo,
+    ReceiptInfo,
+    build_offer,
+    format_price_eur,
+    parse_price_value,
+)
 from ..base import (
     BaseGroceryProviderCoordinator,
     UpdateFailedUnreachable,
@@ -18,10 +26,11 @@ from ..base import (
 from .api import LidlAPIClient
 
 _LOGGER = logging.getLogger(__name__)
+_MAX_TICKET_DETAIL_FETCHES = 15
 
 
 class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
-    """Fetches Lidl weekly offers and optional Lidl Plus coupons/loyalty ID."""
+    """Fetches Lidl weekly offers, Lidl Plus coupons, loyalty ID, and receipts."""
 
     provider_key = "lidl"
     store_display_name = "Lidl"
@@ -35,9 +44,12 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
         self._client = LidlAPIClient(country=self.country)
 
     async def _async_update_data(self) -> dict[str, Any]:
-        """Fetch weekly offers and optional Lidl Plus coupons."""
+        """Fetch weekly offers and optional Lidl Plus coupons & receipts."""
         offers_raw: list[dict[str, Any]] = []
         coupons_raw: list[dict[str, Any]] = []
+        cached_tickets: dict[str, dict[str, Any]] = dict(
+            (self.data or {}).get("ticket_cache") or {}
+        )
         loyalty_id: str | None = self.card_number
 
         if self.store_key:
@@ -54,9 +66,10 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
         if self.refresh_token:
             try:
                 plus_data = await self.hass.async_add_executor_job(
-                    self._fetch_lidl_plus_sync
+                    self._fetch_lidl_plus_sync, cached_tickets
                 )
                 coupons_raw = plus_data.get("coupons", [])
+                cached_tickets = plus_data.get("ticket_cache", cached_tickets)
                 loyalty_id = plus_data.get("loyalty_id") or loyalty_id
             except Exception as err:
                 _LOGGER.debug("Lidl Plus sync skipped/failed: %s", err)
@@ -64,17 +77,21 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
         payload: dict[str, Any] = {
             "offers": offers_raw,
             "coupons": coupons_raw,
+            "ticket_cache": cached_tickets,
             "loyalty_id": loyalty_id,
         }
         await self.async_save_cache(payload)
         return payload
 
-    def _fetch_lidl_plus_sync(self) -> dict[str, Any]:
-        """Lazy-import lidl_plus to fetch coupons and loyalty card ID."""
+    def _fetch_lidl_plus_sync(
+        self, existing_cache: dict[str, dict[str, Any]]
+    ) -> dict[str, Any]:
+        """Lazy-import lidl_plus to fetch coupons, loyalty ID, and itemized tickets."""
         from lidlplus import LidlPlusApi  # type: ignore[import-untyped]
 
         api = LidlPlusApi(self.country, refresh_token=self.refresh_token)
         coupons: list[dict[str, Any]] = []
+        ticket_cache = dict(existing_cache)
         loyalty_id: str | None = None
         try:
             loyalty_id = api.loyalty_id()
@@ -91,7 +108,31 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
                         coupons.append(c)
         except Exception as err:
             _LOGGER.debug("Could not fetch Lidl Plus coupons: %s", err)
-        return {"coupons": coupons, "loyalty_id": loyalty_id}
+        try:
+            tickets = api.tickets()
+            fetched = 0
+            for summary in (tickets or [])[:_MAX_TICKET_DETAIL_FETCHES]:
+                if not isinstance(summary, dict):
+                    continue
+                tid = str(summary.get("id") or "").strip()
+                if not tid or tid in ticket_cache:
+                    continue
+                try:
+                    detail = api.ticket(tid)
+                    ticket_cache[tid] = detail if isinstance(detail, dict) else summary
+                except Exception as err:
+                    _LOGGER.debug("Lidl ticket %s detail skipped: %s", tid, err)
+                    ticket_cache[tid] = summary
+                fetched += 1
+                if fetched >= _MAX_TICKET_DETAIL_FETCHES:
+                    break
+        except Exception as err:
+            _LOGGER.debug("Could not fetch Lidl Plus tickets: %s", err)
+        return {
+            "coupons": coupons,
+            "ticket_cache": ticket_cache,
+            "loyalty_id": loyalty_id,
+        }
 
     async def async_activate_coupon(self, coupon_id: str) -> bool:
         """Activate a Lidl Plus coupon by ID."""
@@ -208,3 +249,44 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
                 )
             )
         return coupons
+
+    def get_receipts(self) -> list[ReceiptInfo]:
+        """Return normalized Lidl Plus digital receipts with itemized lines."""
+        cache = (self.data or {}).get("ticket_cache") or {}
+        receipts: list[ReceiptInfo] = []
+        for tid, raw in cache.items():
+            if not isinstance(raw, dict):
+                continue
+            total_num = parse_price_value(raw.get("totalAmount") or raw.get("total"))
+            raw_items = raw.get("itemsLine") or raw.get("items") or []
+            norm_items: list[dict[str, Any]] = []
+            for line in raw_items if isinstance(raw_items, list) else []:
+                if not isinstance(line, dict):
+                    continue
+                norm_items.append(
+                    {
+                        "name": str(
+                            line.get("name") or line.get("description") or "Item"
+                        ),
+                        "quantity": line.get("quantity") or 1,
+                        "price": parse_price_value(
+                            line.get("originalAmount") or line.get("price")
+                        ),
+                    }
+                )
+            receipts.append(
+                ReceiptInfo(
+                    id=str(tid),
+                    provider="lidl",
+                    store_name="Lidl",
+                    entry_id=self.entry.entry_id,
+                    date=str(raw.get("date") or "")[:10],
+                    total=total_num,
+                    total_display=format_price_eur(total_num),
+                    market=str(raw.get("storeName") or self.market_title),
+                    item_count=len(norm_items),
+                    items=norm_items,
+                )
+            )
+        receipts.sort(key=lambda r: r.date, reverse=True)
+        return receipts

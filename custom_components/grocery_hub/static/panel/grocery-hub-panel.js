@@ -559,8 +559,8 @@ var De = {
 	domain: "grocery_hub",
 	version: "2.0.0-dev0",
 	githubRepo: "",
-	documentation: "https://faserf.github.io/ha-grocery-hub/",
-	issueTracker: "https://github.com/FaserF/ha-grocery-hub/issues",
+	documentation: "https://faserf.github.io/ha-grocery-deals/",
+	issueTracker: "https://github.com/FaserF/ha-grocery-deals/issues",
 	codeowners: ["@FaserF"],
 	license: "MIT",
 	credits: [],
@@ -4394,8 +4394,10 @@ function jt(e, t, n, r, i, a, o) {
   `;
 }
 // panel/src/views/loyalty-view.ts
-function Mt(e, t, n) {
-	return e ? j`
+function Mt(e, t, n, r) {
+	if (!e) return j`<div class="gh-card gh-empty">Loading loyalty cards, coupons & receipts…</div>`;
+	let i = new Set(e.synced_receipt_ids || []);
+	return j`
     <div class="gh-wrap">
       <div class="gh-card">
         <h3 style="margin:0 0 10px;">Loyalty Card QR Codes</h3>
@@ -4438,23 +4440,32 @@ function Mt(e, t, n) {
       </div>
 
       <div class="gh-card">
-        <h3 style="margin:0 0 10px;">PENNY eBons & Receipts (${e.receipts.length})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;">Supermarket Receipts (${e.receipts.length})</h3>
+          ${e.finance_hub_available && r ? j`<button class="gh-pill active" @click=${r}>↻ Sync to Finance Hub</button>` : P}
+        </div>
         ${e.receipts.length ? j`
               <div style="display:flex;flex-direction:column;gap:8px;">
-                ${e.receipts.map((e) => j`
-                    <div class="gh-card" style="display:flex;justify-content:space-between;align-items:center;">
+                ${e.receipts.map((e) => {
+		let t = i.has(`${e.provider}:${e.id}`);
+		return j`
+                    <div class="gh-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                       <div>
-                        <div style="font-weight:800;">${e.market || e.store_name}</div>
-                        <div style="font-size:0.78rem;opacity:0.75;">${e.date} · ${e.item_count} items</div>
+                        <div style="font-weight:800;">
+                          ${e.market || e.store_name}
+                          ${t ? j`<span style="margin-left:6px;font-size:0.7rem;padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;">✓ Finance Hub</span>` : P}
+                        </div>
+                        <div style="font-size:0.78rem;opacity:0.75;">${e.store_name} · ${e.date} · ${e.item_count} items</div>
                       </div>
                       <div style="font-weight:900;font-size:1rem;">${e.total_display}</div>
                     </div>
-                  `)}
+                  `;
+	})}
               </div>
-            ` : j`<div class="gh-empty">No eBon receipts stored yet.</div>`}
+            ` : j`<div class="gh-empty">No receipts stored yet (connect Lidl Plus or PENNY eBons).</div>`}
       </div>
     </div>
-  ` : j`<div class="gh-card gh-empty">Loading loyalty cards, coupons & receipts…</div>`;
+  `;
 }
 function Nt(e, t) {
 	return e ? j`
@@ -4564,6 +4575,14 @@ var Pt = class extends Z {
 			this._showToast("Coupon activation failed");
 		}
 	}
+	async _syncReceiptsToFinanceHub() {
+		if (this.hass?.callWS) try {
+			let e = await this.hass.callWS({ type: "grocery_hub/sync_receipts" });
+			this._showToast(`Synced ${e.synced} receipt(s) to Finance Hub`), await this._loadAll();
+		} catch {
+			this._showToast("Finance Hub sync failed");
+		}
+	}
 	renderHomeSection() {
 		return j`
       ${At({
@@ -4608,7 +4627,7 @@ var Pt = class extends Z {
 		return j`
       ${Mt(this._loyalty, (e) => {
 			this._enlargedCard = e;
-		}, (e) => void this._activateCoupon(e))}
+		}, (e) => void this._activateCoupon(e), () => void this._syncReceiptsToFinanceHub())}
       ${Nt(this._enlargedCard, () => {
 			this._enlargedCard = null;
 		})}

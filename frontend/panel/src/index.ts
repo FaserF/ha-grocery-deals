@@ -155,6 +155,19 @@ export class GroceryHubPanel extends HaPanelBase {
     }
   }
 
+  private async _syncReceiptsToFinanceHub(): Promise<void> {
+    if (!this.hass?.callWS) return;
+    try {
+      const res = await this.hass.callWS<{ synced: number }>({
+        type: "grocery_hub/sync_receipts",
+      });
+      this._showToast(`Synced ${res.synced} receipt(s) to Finance Hub`);
+      await this._loadAll();
+    } catch {
+      this._showToast("Finance Hub sync failed");
+    }
+  }
+
   protected renderHomeSection() {
     return html`
       ${renderCatalogView({
@@ -210,6 +223,7 @@ export class GroceryHubPanel extends HaPanelBase {
           this._enlargedCard = card;
         },
         (coupon) => void this._activateCoupon(coupon),
+        () => void this._syncReceiptsToFinanceHub(),
       )}
       ${renderQrModal(this._enlargedCard, () => {
         this._enlargedCard = null;

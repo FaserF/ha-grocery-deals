@@ -268,4 +268,11 @@ class GroceryHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self.store.async_save(payload)
         except Exception as err:
             _LOGGER.debug("Could not save hub cache: %s", err)
+        try:
+            from .finance_sync import async_sync_receipts_to_finance_hub
+
+            sync_res = await async_sync_receipts_to_finance_hub(self.hass, self)
+            payload["finance_hub_sync"] = sync_res
+        except Exception as err:
+            _LOGGER.debug("Optional Finance Hub receipt sync skipped: %s", err)
         return payload

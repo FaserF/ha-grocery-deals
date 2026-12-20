@@ -5,10 +5,12 @@ export function renderLoyaltyView(
   payload: LoyaltyPayload | null,
   onEnlargeCard: (card: LoyaltyCard) => void,
   onActivateCoupon: (coupon: CouponItem) => void,
+  onSyncFinanceHub?: () => void,
 ): TemplateResult {
   if (!payload) {
     return html`<div class="gh-card gh-empty">Loading loyalty cards, coupons & receipts…</div>`;
   }
+  const syncedSet = new Set(payload.synced_receipt_ids || []);
 
   return html`
     <div class="gh-wrap">
@@ -63,24 +65,35 @@ export function renderLoyaltyView(
       </div>
 
       <div class="gh-card">
-        <h3 style="margin:0 0 10px;">PENNY eBons & Receipts (${payload.receipts.length})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <h3 style="margin:0;">Supermarket Receipts (${payload.receipts.length})</h3>
+          ${payload.finance_hub_available && onSyncFinanceHub
+            ? html`<button class="gh-pill active" @click=${onSyncFinanceHub}>↻ Sync to Finance Hub</button>`
+            : nothing}
+        </div>
         ${payload.receipts.length
           ? html`
               <div style="display:flex;flex-direction:column;gap:8px;">
-                ${payload.receipts.map(
-                  (r: ReceiptItem) => html`
-                    <div class="gh-card" style="display:flex;justify-content:space-between;align-items:center;">
+                ${payload.receipts.map((r: ReceiptItem) => {
+                  const synced = syncedSet.has(`${r.provider}:${r.id}`);
+                  return html`
+                    <div class="gh-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                       <div>
-                        <div style="font-weight:800;">${r.market || r.store_name}</div>
-                        <div style="font-size:0.78rem;opacity:0.75;">${r.date} · ${r.item_count} items</div>
+                        <div style="font-weight:800;">
+                          ${r.market || r.store_name}
+                          ${synced
+                            ? html`<span style="margin-left:6px;font-size:0.7rem;padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;">✓ Finance Hub</span>`
+                            : nothing}
+                        </div>
+                        <div style="font-size:0.78rem;opacity:0.75;">${r.store_name} · ${r.date} · ${r.item_count} items</div>
                       </div>
                       <div style="font-weight:900;font-size:1rem;">${r.total_display}</div>
                     </div>
-                  `,
-                )}
+                  `;
+                })}
               </div>
             `
-          : html`<div class="gh-empty">No eBon receipts stored yet.</div>`}
+          : html`<div class="gh-empty">No receipts stored yet (connect Lidl Plus or PENNY eBons).</div>`}
       </div>
     </div>
   `;

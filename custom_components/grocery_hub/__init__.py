@@ -121,6 +121,7 @@ async def async_setup_entry(
         entry.async_on_unload(
             await async_setup_frontend(hass, show_in_sidebar=show_sidebar)
         )
+        _schedule_ecosystem_registration(hass, entry, hub)
         return True
 
     coord_cls = _PROVIDER_MAP.get(provider_type)
@@ -154,6 +155,53 @@ async def _async_update_options(
 ) -> None:
     """Reload entry when options change."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _schedule_ecosystem_registration(
+    hass: core.HomeAssistant,
+    entry: config_entries.ConfigEntry,
+    hub: GroceryHubCoordinator,
+) -> None:
+    """Register Grocery Hub on the FaserF ecosystem bus & HA Sentinel."""
+
+    def _counters(
+        _hass: core.HomeAssistant, entries: list[config_entries.ConfigEntry]
+    ) -> dict[str, Any]:
+        offers = hub.get_all_offers()
+        return {
+            "configured_entries": len(entries),
+            "offers": len(offers),
+            "stores": len(hub.get_store_summaries(offers)),
+            "receipts": len(hub.get_all_receipts()),
+        }
+
+    async def _register() -> None:
+        try:
+            from faserf_ha_templates.ecosystem import (
+                async_register_faserf_integration,
+            )
+
+            await async_register_faserf_integration(
+                hass,
+                entry,
+                capabilities={"receipts_producer", "offers_provider"},
+                counters_fn=_counters,
+            )
+            return
+        except ImportError:
+            _LOGGER.debug("faserf_ha_templates.ecosystem unavailable; trying sentinel")
+        try:
+            from faserf_ha_templates.ha_sentinel_discovery import (
+                async_register_with_ha_sentinel,
+            )
+
+            await async_register_with_ha_sentinel(hass, entry, counters_fn=_counters)
+        except ImportError:
+            _LOGGER.debug("HA Sentinel discovery helper unavailable")
+
+    entry.async_create_background_task(
+        hass, _register(), f"{DOMAIN}_ecosystem_{entry.entry_id}"
+    )
 
 
 async def async_unload_entry(

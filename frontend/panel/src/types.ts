@@ -111,6 +111,8 @@ export interface LoyaltyPayload {
   cards: LoyaltyCard[];
   coupons: CouponItem[];
   receipts: ReceiptItem[];
+  finance_hub_available?: boolean;
+  synced_receipt_ids?: string[];
 }
 
 export interface ProviderEntry {
