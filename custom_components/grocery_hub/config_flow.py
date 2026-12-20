@@ -105,7 +105,7 @@ class GroceryHubConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
         return self.async_show_form(
             step_id="hub",
-            data_schema=vol.Schema(
+            data_schema=vol.Schema(  # type: ignore[arg-type]
                 {
                     vol.Optional(CONF_PRODUCT_FILTERS, default=""): str,
                     vol.Optional(
@@ -228,7 +228,8 @@ class GroceryHubConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 options={CONF_UPDATE_INTERVAL: DEFAULT_UPDATE_INTERVAL},
             )
         return self.async_show_form(
-            step_id=provider_type, data_schema=vol.Schema(extra_schema)
+            step_id=provider_type,
+            data_schema=vol.Schema(extra_schema),  # type: ignore[arg-type]
         )
 
     @staticmethod
@@ -280,7 +281,9 @@ class GroceryHubOptionsFlow(config_entries.OptionsFlow):
                     user_input.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
                 )
                 if CONF_CARD_NUMBER in user_input:
-                    new_opts[CONF_CARD_NUMBER] = str(user_input[CONF_CARD_NUMBER]).strip()
+                    new_opts[CONF_CARD_NUMBER] = str(
+                        user_input[CONF_CARD_NUMBER]
+                    ).strip()
                 if CONF_AUTO_ACTIVATE_COUPONS in user_input:
                     new_opts[CONF_AUTO_ACTIVATE_COUPONS] = bool(
                         user_input[CONF_AUTO_ACTIVATE_COUPONS]
@@ -323,7 +326,12 @@ class GroceryHubOptionsFlow(config_entries.OptionsFlow):
                     vol.Range(min=MIN_UPDATE_INTERVAL, max=MAX_UPDATE_INTERVAL),
                 ),
             }
-            if provider_type in (PROVIDER_REWE, PROVIDER_EDEKA, PROVIDER_LIDL, PROVIDER_NORMA):
+            if provider_type in (
+                PROVIDER_REWE,
+                PROVIDER_EDEKA,
+                PROVIDER_LIDL,
+                PROVIDER_NORMA,
+            ):
                 fields[
                     vol.Optional(
                         CONF_CARD_NUMBER,
@@ -343,4 +351,7 @@ class GroceryHubOptionsFlow(config_entries.OptionsFlow):
                 ] = bool
             schema = vol.Schema(fields)
 
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,  # type: ignore[arg-type]
+        )

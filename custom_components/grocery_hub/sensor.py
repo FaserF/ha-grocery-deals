@@ -98,9 +98,7 @@ class GroceryHubTotalOffersSensor(
         }
 
 
-class GroceryHubWatchlistSensor(
-    CoordinatorEntity[GroceryHubCoordinator], SensorEntity
-):
+class GroceryHubWatchlistSensor(CoordinatorEntity[GroceryHubCoordinator], SensorEntity):
     """Tracks best price and store matches for a watched product keyword."""
 
     _attr_has_entity_name = True

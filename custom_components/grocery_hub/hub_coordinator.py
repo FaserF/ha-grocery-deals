@@ -101,7 +101,10 @@ class GroceryHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         ).get("providers", {})
         result: list[BaseGroceryProviderCoordinator] = []
         for coord in providers_map.values():
-            if not self.auto_detect and coord.provider_key not in self.enabled_providers:
+            if (
+                not self.auto_detect
+                and coord.provider_key not in self.enabled_providers
+            ):
                 continue
             result.append(coord)
         return result
@@ -187,12 +190,20 @@ class GroceryHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
         return stores
 
-    def compare_query(self, query: str, offers: list[CatalogOffer] | None = None) -> dict[str, Any]:
+    def compare_query(
+        self, query: str, offers: list[CatalogOffer] | None = None
+    ) -> dict[str, Any]:
         """Find matching offers for a search term sorted by lowest price."""
         source = offers if offers is not None else self.get_all_offers()
         needle = query.strip().lower()
         if not needle:
-            return {"query": query, "match_count": 0, "best_price": None, "best_store": None, "offers": []}
+            return {
+                "query": query,
+                "match_count": 0,
+                "best_price": None,
+                "best_store": None,
+                "offers": [],
+            }
         tokens = [t for t in needle.split() if t]
         matches = [
             o

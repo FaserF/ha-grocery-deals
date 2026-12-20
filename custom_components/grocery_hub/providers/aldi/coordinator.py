@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+import aiohttp
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -44,7 +45,9 @@ class AldiProviderCoordinator(BaseGroceryProviderCoordinator):
             if not self.is_nord:
                 payload = await fetch_sued_data(session)
             else:
-                async with session.get(_ALDI_NORD_URL, timeout=20) as resp:
+                async with session.get(
+                    _ALDI_NORD_URL, timeout=aiohttp.ClientTimeout(total=20)
+                ) as resp:
                     resp.raise_for_status()
                     _ = await resp.text()
                 payload = dict(self.data or {})
@@ -59,7 +62,9 @@ class AldiProviderCoordinator(BaseGroceryProviderCoordinator):
                 raise UpdateFailedUnreachable(
                     f"{self.store_display_name} unreachable: {err}"
                 ) from err
-            raise UpdateFailed(f"{self.store_display_name} update failed: {err}") from err
+            raise UpdateFailed(
+                f"{self.store_display_name} update failed: {err}"
+            ) from err
 
         await self.async_save_cache(payload)
         return payload
@@ -88,7 +93,9 @@ class AldiProviderCoordinator(BaseGroceryProviderCoordinator):
                     price_raw=item.get("price") or item.get("discount_price"),
                     old_price_raw=item.get("old_price") or item.get("uvp"),
                     discount_badge=str(item.get("discount") or item.get("badge") or ""),
-                    base_price=str(item.get("base_price") or item.get("subtitle") or ""),
+                    base_price=str(
+                        item.get("base_price") or item.get("subtitle") or ""
+                    ),
                     image_url=str(
                         item.get("picture_link") or item.get("image_url") or ""
                     ),

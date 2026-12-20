@@ -77,7 +77,9 @@ class EdekaProviderCoordinator(BaseGroceryProviderCoordinator):
     def get_catalog_offers(self) -> list[CatalogOffer]:
         """Return normalized CatalogOffer items for EDEKA or Netto."""
         data = self.data or {}
-        raw_items = data.get("docs") or data.get("offers") or data.get("discounts") or []
+        raw_items = (
+            data.get("docs") or data.get("offers") or data.get("discounts") or []
+        )
         provider_id = "netto" if self.is_netto else "edeka"
         offers: list[CatalogOffer] = []
         for item in raw_items:
@@ -109,9 +111,7 @@ class EdekaProviderCoordinator(BaseGroceryProviderCoordinator):
                         or item.get("image_url")
                         or ""
                     ),
-                    category=str(
-                        item.get("warengruppe") or item.get("category") or ""
-                    ),
+                    category=str(item.get("warengruppe") or item.get("category") or ""),
                     valid_until=str(
                         item.get("gueltig_bis") or item.get("valid_until") or ""
                     ),

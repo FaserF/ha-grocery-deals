@@ -32,5 +32,7 @@ class LidlReceiptView(HomeAssistantView):
             return self.json({"error": "Lidl account not found"}, status_code=404)
         for receipt in coordinator.get_receipts():
             if receipt.id == receipt_id:
-                return self.json({"receipt_id": receipt_id, "receipt": receipt.to_dict()})
+                return self.json(
+                    {"receipt_id": receipt_id, "receipt": receipt.to_dict()}
+                )
         return self.json({"error": "Receipt ID not found"}, status_code=404)

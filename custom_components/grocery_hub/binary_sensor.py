@@ -23,7 +23,9 @@ async def async_setup_entry(
     if provider_type != PROVIDER_HUB:
         return
     hub: GroceryHubCoordinator = hass.data[DOMAIN]["hub"]
-    async_add_entities([GroceryHubDealsActiveBinarySensor(hub)], update_before_add=False)
+    async_add_entities(
+        [GroceryHubDealsActiveBinarySensor(hub)], update_before_add=False
+    )
 
 
 class GroceryHubDealsActiveBinarySensor(

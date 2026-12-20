@@ -21,7 +21,7 @@ async def fetch_sued_leaflet(
         if slug.startswith(("http://", "https://"))
         else f"https://prospekt.aldi-sued.de/{slug}"
     )
-    async with session.get(base_url, timeout=20) as resp:
+    async with session.get(base_url, timeout=aiohttp.ClientTimeout(total=20)) as resp:
         resp.raise_for_status()
         html = await resp.text()
 
@@ -39,7 +39,9 @@ async def fetch_sued_leaflet(
     for spread in spreads:
         page_url = f"{base_url}/page/{spread}/hotspots_data.json"
         try:
-            async with session.get(page_url, timeout=15) as resp:
+            async with session.get(
+                page_url, timeout=aiohttp.ClientTimeout(total=15)
+            ) as resp:
                 if resp.status != 200:
                     continue
                 hotspots = await resp.json(content_type=None)
@@ -50,7 +52,9 @@ async def fetch_sued_leaflet(
                     if not isinstance(prod, dict):
                         continue
                     title = str(prod.get("title") or "").strip()
-                    brand = str(prod.get("brand") or prod.get("brandName") or "").strip()
+                    brand = str(
+                        prod.get("brand") or prod.get("brandName") or ""
+                    ).strip()
                     if brand and brand.lower() not in title.lower():
                         title = f"{brand} {title}"
                     if not title:
@@ -85,7 +89,7 @@ async def fetch_sued_data(session: aiohttp.ClientSession) -> dict[str, Any]:
     """Fetch current and next week ALDI Süd offers via Publitas API wrapper."""
     current_week = datetime.datetime.now(datetime.UTC).date().isocalendar().week
     url = f"https://services.publitas.com/aldi-sud/api-wrapper/pub-by-week?week={current_week}"
-    async with session.get(url, timeout=20) as resp:
+    async with session.get(url, timeout=aiohttp.ClientTimeout(total=20)) as resp:
         resp.raise_for_status()
         wrapper = await resp.json(content_type=None)
     if not isinstance(wrapper, dict) or not wrapper:
@@ -93,7 +97,11 @@ async def fetch_sued_data(session: aiohttp.ClientSession) -> dict[str, Any]:
     sorted_weeks = sorted(wrapper.keys())
     cur = wrapper[sorted_weeks[0]]
     slug = str(cur.get("slug") or "")
-    prospekt_url = f"https://prospekt.aldi-sued.de/{slug}/" if slug else "https://prospekt.aldi-sued.de/"
+    prospekt_url = (
+        f"https://prospekt.aldi-sued.de/{slug}/"
+        if slug
+        else "https://prospekt.aldi-sued.de/"
+    )
     discounts = await fetch_sued_leaflet(session, slug) if slug else []
     valid_until = str(cur.get("valid_date") or "")
     for item in discounts:

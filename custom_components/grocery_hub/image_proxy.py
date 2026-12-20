@@ -6,7 +6,7 @@ import ipaddress
 import logging
 from urllib.parse import urlparse
 
-from aiohttp import web
+from aiohttp import ClientTimeout, web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -68,7 +68,7 @@ class GroceryImageProxyView(HomeAssistantView):
             async with session.get(
                 raw_url,
                 allow_redirects=False,
-                timeout=12,
+                timeout=ClientTimeout(total=12),
                 headers={"Accept": "image/*"},
             ) as resp:
                 if resp.status != 200:

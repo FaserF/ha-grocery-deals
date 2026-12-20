@@ -28,7 +28,6 @@ from .hub_coordinator import GroceryHubCoordinator
 from .image_proxy import GroceryImageProxyView
 from .migration import async_migrate_legacy_entries
 from .providers.aldi import AldiProviderCoordinator
-from .providers.base import BaseGroceryProviderCoordinator
 from .providers.edeka import EdekaProviderCoordinator
 from .providers.lidl import LidlProviderCoordinator
 from .providers.lidl.views import LidlReceiptView
@@ -41,7 +40,7 @@ from .ws_options import async_register_ws_options
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-_PROVIDER_MAP: dict[str, type[BaseGroceryProviderCoordinator]] = {
+_PROVIDER_MAP: dict[str, Any] = {
     PROVIDER_REWE: ReweProviderCoordinator,
     PROVIDER_EDEKA: EdekaProviderCoordinator,
     PROVIDER_LIDL: LidlProviderCoordinator,
@@ -166,6 +165,9 @@ async def async_unload_entry(
         domain_data = hass.data.get(DOMAIN, {})
         domain_data.pop(entry.entry_id, None)
         domain_data.get("providers", {}).pop(entry.entry_id, None)
-        if domain_data.get("hub") and domain_data["hub"].entry.entry_id == entry.entry_id:
+        if (
+            domain_data.get("hub")
+            and domain_data["hub"].entry.entry_id == entry.entry_id
+        ):
             domain_data.pop("hub", None)
     return unload_ok

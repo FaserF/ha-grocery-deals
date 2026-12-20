@@ -38,12 +38,12 @@ def async_register_ws_commands(hass: HomeAssistant) -> None:
 
 
 @websocket_api.websocket_command(
-    {
-        vol.Required("type"): "grocery_hub/catalog",
-        vol.Optional("provider"): str,
-        vol.Optional("search"): str,
-        vol.Optional("only_bonus", default=False): bool,
-        vol.Optional("week", default="all"): str,
+    {  # type: ignore[arg-type]
+        vol.Required("type"): "grocery_hub/catalog",  # type: ignore[dict-item]
+        vol.Optional("provider"): str,  # type: ignore[dict-item]
+        vol.Optional("search"): str,  # type: ignore[dict-item]
+        vol.Optional("only_bonus", default=False): bool,  # type: ignore[dict-item]
+        vol.Optional("week", default="all"): str,  # type: ignore[dict-item]
     }
 )
 @callback
@@ -87,14 +87,17 @@ def ws_catalog(
             if week == "next" and not offer.get("is_next_week"):
                 continue
             if search:
-                hay = f"{offer['title']} {offer.get('brand','')} {offer.get('category','')}".lower()
+                hay = f"{offer['title']} {offer.get('brand', '')} {offer.get('category', '')}".lower()
                 if not all(tok in hay for tok in search.split()):
                     continue
             filtered.append(offer)
         payload["offers"] = filtered
 
     todo_entities = [
-        {"entity_id": s.entity_id, "name": s.attributes.get("friendly_name", s.entity_id)}
+        {
+            "entity_id": s.entity_id,
+            "name": s.attributes.get("friendly_name", s.entity_id),
+        }
         for s in hass.states.async_all("todo")
     ]
     payload["todo_entities"] = todo_entities
@@ -105,9 +108,9 @@ def ws_catalog(
 
 
 @websocket_api.websocket_command(
-    {
-        vol.Required("type"): "grocery_hub/compare",
-        vol.Required("query"): str,
+    {  # type: ignore[arg-type]
+        vol.Required("type"): "grocery_hub/compare",  # type: ignore[dict-item]
+        vol.Required("query"): str,  # type: ignore[dict-item]
     }
 )
 @callback
@@ -124,7 +127,9 @@ def ws_compare(
     connection.send_result(msg["id"], hub.compare_query(msg["query"]))
 
 
-@websocket_api.websocket_command({vol.Required("type"): "grocery_hub/loyalty"})
+@websocket_api.websocket_command(
+    {vol.Required("type"): "grocery_hub/loyalty"}  # type: ignore[dict-item]
+)
 @callback
 def ws_loyalty(
     hass: HomeAssistant,
@@ -134,9 +139,7 @@ def ws_loyalty(
     """Return loyalty cards (with HA image_proxy URLs), coupons, and eBons."""
     hub = _get_hub(hass)
     if hub is None:
-        connection.send_result(
-            msg["id"], {"cards": [], "coupons": [], "receipts": []}
-        )
+        connection.send_result(msg["id"], {"cards": [], "coupons": [], "receipts": []})
         return
 
     ent_reg = er.async_get(hass)
@@ -164,10 +167,10 @@ def ws_loyalty(
 
 
 @websocket_api.websocket_command(
-    {
-        vol.Required("type"): "grocery_hub/activate_coupon",
-        vol.Required("coupon_id"): str,
-        vol.Optional("entry_id"): str,
+    {  # type: ignore[arg-type]
+        vol.Required("type"): "grocery_hub/activate_coupon",  # type: ignore[dict-item]
+        vol.Required("coupon_id"): str,  # type: ignore[dict-item]
+        vol.Optional("entry_id"): str,  # type: ignore[dict-item]
     }
 )
 @websocket_api.async_response
@@ -191,10 +194,10 @@ async def ws_activate_coupon(
 
 
 @websocket_api.websocket_command(
-    {
-        vol.Required("type"): "grocery_hub/add_to_todo",
-        vol.Required("entity_id"): str,
-        vol.Required("item"): str,
+    {  # type: ignore[arg-type]
+        vol.Required("type"): "grocery_hub/add_to_todo",  # type: ignore[dict-item]
+        vol.Required("entity_id"): str,  # type: ignore[dict-item]
+        vol.Required("item"): str,  # type: ignore[dict-item]
     }
 )
 @websocket_api.async_response
@@ -207,7 +210,9 @@ async def ws_add_to_todo(
     entity_id = str(msg["entity_id"]).strip()
     item = str(msg["item"]).strip()
     if not entity_id.startswith("todo.") or not item:
-        connection.send_error(msg["id"], "invalid_input", "Valid todo entity and item required")
+        connection.send_error(
+            msg["id"], "invalid_input", "Valid todo entity and item required"
+        )
         return
     try:
         await hass.services.async_call(
@@ -216,15 +221,17 @@ async def ws_add_to_todo(
             {"entity_id": entity_id, "item": item},
             blocking=True,
         )
-        connection.send_result(msg["id"], {"ok": True, "entity_id": entity_id, "item": item})
+        connection.send_result(
+            msg["id"], {"ok": True, "entity_id": entity_id, "item": item}
+        )
     except Exception as err:
         connection.send_error(msg["id"], "service_failed", str(err))
 
 
 @websocket_api.websocket_command(
-    {
-        vol.Required("type"): "grocery_hub/toggle_watchlist",
-        vol.Required("keyword"): str,
+    {  # type: ignore[arg-type]
+        vol.Required("type"): "grocery_hub/toggle_watchlist",  # type: ignore[dict-item]
+        vol.Required("keyword"): str,  # type: ignore[dict-item]
     }
 )
 @websocket_api.async_response
@@ -257,14 +264,15 @@ async def ws_toggle_watchlist(
     hub.product_filters = list(filters)
     await hub.async_request_refresh()
     connection.send_result(
-        msg["id"], {"ok": True, "keyword": kw, "added": added, "product_filters": filters}
+        msg["id"],
+        {"ok": True, "keyword": kw, "added": added, "product_filters": filters},
     )
 
 
 @websocket_api.websocket_command(
-    {
-        vol.Required("type"): "grocery_hub/refresh",
-        vol.Optional("entry_id"): str,
+    {  # type: ignore[arg-type]
+        vol.Required("type"): "grocery_hub/refresh",  # type: ignore[dict-item]
+        vol.Optional("entry_id"): str,  # type: ignore[dict-item]
     }
 )
 @websocket_api.async_response

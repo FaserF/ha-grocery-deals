@@ -83,9 +83,7 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
         try:
             raw_coupons = api.coupons()
             sections = (
-                raw_coupons.get("sections", [])
-                if isinstance(raw_coupons, dict)
-                else []
+                raw_coupons.get("sections", []) if isinstance(raw_coupons, dict) else []
             )
             for section in sections:
                 for c in section.get("coupons", []) or []:
@@ -145,9 +143,7 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
                 if isinstance(pb, dict) and pb.get("smallPartString")
                 else (pb.get("smallPartNumeric") if isinstance(pb, dict) else None)
             )
-            badge = (
-                str(pb.get("discountMessage") or "") if isinstance(pb, dict) else ""
-            )
+            badge = str(pb.get("discountMessage") or "") if isinstance(pb, dict) else ""
             offer_type = str(item.get("offerType") or "")
             is_bonus = "lidlplus" in offer_type.lower() or "plus" in badge.lower()
             offers.append(
@@ -204,9 +200,7 @@ class LidlProviderCoordinator(BaseGroceryProviderCoordinator):
                     store_name="Lidl Plus",
                     entry_id=self.entry.entry_id,
                     title=title,
-                    discount=str(
-                        c.get("discount") or offer_meta.get("discount") or ""
-                    ),
+                    discount=str(c.get("discount") or offer_meta.get("discount") or ""),
                     description=str(c.get("description") or ""),
                     image_url=str(c.get("image") or offer_meta.get("image") or ""),
                     valid_until=str(c.get("endValidityDate") or ""),

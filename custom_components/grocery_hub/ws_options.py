@@ -17,7 +17,9 @@ def async_register_ws_options(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_list_providers)
 
 
-@websocket_api.websocket_command({vol.Required("type"): "grocery_hub/providers"})
+@websocket_api.websocket_command(
+    {vol.Required("type"): "grocery_hub/providers"}  # type: ignore[dict-item]
+)
 @callback
 def ws_list_providers(
     hass: HomeAssistant,
@@ -39,7 +41,9 @@ def ws_list_providers(
                 "provider_type": ptype,
                 "store_name": theme["name"],
                 "primary": theme["primary"],
-                "state": str(entry.state.value if hasattr(entry.state, "value") else entry.state),
+                "state": str(
+                    entry.state.value if hasattr(entry.state, "value") else entry.state
+                ),
                 "offer_count": len(coord.get_catalog_offers()) if coord else 0,
                 "coupon_count": len(coord.get_coupons()) if coord else 0,
                 "receipt_count": len(coord.get_receipts()) if coord else 0,

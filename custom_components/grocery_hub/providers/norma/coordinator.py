@@ -30,7 +30,9 @@ class NormaProviderCoordinator(BaseGroceryProviderCoordinator):
     def __init__(self, hass: HomeAssistant, entry: config_entries.ConfigEntry) -> None:
         """Initialize Norma coordinator."""
         super().__init__(hass, entry, name=f"Norma ({entry.title or 'Store'})")
-        self.store_id = str(entry.data.get(CONF_MARKET_ID) or entry.data.get("store_id") or "default")
+        self.store_id = str(
+            entry.data.get(CONF_MARKET_ID) or entry.data.get("store_id") or "default"
+        )
         self._client = NormaAPIClient(
             username=entry.data.get("username"),
             password=entry.data.get("password"),
@@ -47,7 +49,9 @@ class NormaProviderCoordinator(BaseGroceryProviderCoordinator):
                 raise UpdateFailedUnreachable(f"Norma unreachable: {err}") from err
             raise UpdateFailed(f"Norma update failed: {err}") from err
 
-        payload: dict[str, Any] = dict(raw) if isinstance(raw, dict) else {"categories": []}
+        payload: dict[str, Any] = (
+            dict(raw) if isinstance(raw, dict) else {"categories": []}
+        )
         await self.async_save_cache(payload)
         return payload
 
@@ -76,8 +80,12 @@ class NormaProviderCoordinator(BaseGroceryProviderCoordinator):
                         price_raw=item.get("price"),
                         old_price_raw=item.get("old_price"),
                         discount_badge=str(item.get("discount") or ""),
-                        base_price=str(item.get("subtitle") or item.get("base_price") or ""),
-                        image_url=str(item.get("image") or item.get("picture_link") or ""),
+                        base_price=str(
+                            item.get("subtitle") or item.get("base_price") or ""
+                        ),
+                        image_url=str(
+                            item.get("image") or item.get("picture_link") or ""
+                        ),
                         valid_until=str(item.get("valid_until") or valid_until),
                     )
                 )

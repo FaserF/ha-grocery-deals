@@ -9,6 +9,7 @@ from typing import Any
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import storage
+from homeassistant.helpers import update_coordinator as _uc
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -20,12 +21,9 @@ from ..const import (
 )
 from ..models import CatalogOffer, CouponInfo, LoyaltyCardInfo, ReceiptInfo
 
-try:
-    from homeassistant.helpers.update_coordinator import (
-        UpdateFailedUnreachable,  # type: ignore[attr-defined]
-    )
-except ImportError:
-    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+UpdateFailedUnreachable: type[UpdateFailed] = getattr(
+    _uc, "UpdateFailedUnreachable", UpdateFailed
+)
 
 _LOGGER = logging.getLogger(__name__)
 

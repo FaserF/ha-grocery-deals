@@ -47,10 +47,15 @@ class PennyProviderCoordinator(BaseGroceryProviderCoordinator):
             return {"receipts": (self.data or {}).get("receipts", [])}
         client.fetch_oidc_discovery(_PENNY_OIDC_DISCOVERY)
         now = time.time()
-        if not (self._access_token and self._access_expires > now + 60) and self._refresh_token:
+        if (
+            not (self._access_token and self._access_expires > now + 60)
+            and self._refresh_token
+        ):
             tokens = client.refresh_tokens(self._refresh_token, _PENNY_CLIENT_ID)
             self._access_token = str(tokens.get("access_token") or "")
-            self._refresh_token = str(tokens.get("refresh_token") or self._refresh_token)
+            self._refresh_token = str(
+                tokens.get("refresh_token") or self._refresh_token
+            )
             self._access_expires = now + int(tokens.get("expires_in", 300))
         client.set_access_token(self._access_token)
         ebons = client.get_all_ebons(self.rewe_id)
@@ -104,9 +109,13 @@ class PennyProviderCoordinator(BaseGroceryProviderCoordinator):
                     entry_id=self.entry.entry_id,
                     date=str(rec.get("date") or ""),
                     total=total_num,
-                    total_display=format_price_eur(total_num, str(rec.get("total") or "")),
+                    total_display=format_price_eur(
+                        total_num, str(rec.get("total") or "")
+                    ),
                     market=str(rec.get("market") or self.market_title),
-                    item_count=len(items) if isinstance(items, list) else int(rec.get("item_count") or 0),
+                    item_count=len(items)
+                    if isinstance(items, list)
+                    else int(rec.get("item_count") or 0),
                     items=items if isinstance(items, list) else [],
                 )
             )
