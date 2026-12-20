@@ -14,16 +14,23 @@ from .const import (
     CONF_AUTO_DETECT_PROVIDERS,
     CONF_CARD_NUMBER,
     CONF_DEFAULT_TODO_ENTITY,
+    CONF_DEFAULT_VIEW_MODE,
     CONF_ENABLED_PROVIDERS,
+    CONF_LEGACY_CLEANUP_MODE,
     CONF_MARKET_ID,
+    CONF_OFFERS_PER_PAGE,
     CONF_PRODUCT_FILTERS,
     CONF_PROVIDER_TYPE,
+    CONF_REMOVE_LEGACY_MARKETPLACE_REPOS,
     CONF_SHOW_IN_SIDEBAR,
     CONF_SYNC_RECEIPTS_FINANCE_HUB,
     CONF_UPDATE_INTERVAL,
     CONF_ZIP_CODE,
+    DEFAULT_LEGACY_CLEANUP_MODE,
+    DEFAULT_OFFERS_PER_PAGE,
     DEFAULT_SHOW_IN_SIDEBAR,
     DEFAULT_UPDATE_INTERVAL,
+    DEFAULT_VIEW_MODE,
     DOMAIN,
     MAX_UPDATE_INTERVAL,
     MIN_UPDATE_INTERVAL,
@@ -58,6 +65,10 @@ class GroceryHubConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         data = dict(import_data.get("data") or {})
         options = dict(import_data.get("options") or {})
         title = str(import_data.get("title") or "Grocery Hub")
+        uid = import_data.get("unique_id")
+        if uid:
+            await self.async_set_unique_id(str(uid))
+            self._abort_if_unique_id_configured()
         return self.async_create_entry(title=title, data=data, options=options)
 
     async def async_step_user(
@@ -277,6 +288,20 @@ class GroceryHubOptionsFlow(config_entries.OptionsFlow):
                 new_opts[CONF_SYNC_RECEIPTS_FINANCE_HUB] = bool(
                     user_input.get(CONF_SYNC_RECEIPTS_FINANCE_HUB, True)
                 )
+                new_opts[CONF_LEGACY_CLEANUP_MODE] = str(
+                    user_input.get(
+                        CONF_LEGACY_CLEANUP_MODE, DEFAULT_LEGACY_CLEANUP_MODE
+                    )
+                )
+                new_opts[CONF_REMOVE_LEGACY_MARKETPLACE_REPOS] = bool(
+                    user_input.get(CONF_REMOVE_LEGACY_MARKETPLACE_REPOS, False)
+                )
+                new_opts[CONF_DEFAULT_VIEW_MODE] = str(
+                    user_input.get(CONF_DEFAULT_VIEW_MODE, DEFAULT_VIEW_MODE)
+                )
+                new_opts[CONF_OFFERS_PER_PAGE] = int(
+                    user_input.get(CONF_OFFERS_PER_PAGE, DEFAULT_OFFERS_PER_PAGE)
+                )
                 new_opts[CONF_ENABLED_PROVIDERS] = list(
                     user_input.get(CONF_ENABLED_PROVIDERS, ALL_PROVIDERS)
                 )
@@ -321,6 +346,24 @@ class GroceryHubOptionsFlow(config_entries.OptionsFlow):
                     vol.Optional(
                         CONF_SYNC_RECEIPTS_FINANCE_HUB,
                         default=opts.get(CONF_SYNC_RECEIPTS_FINANCE_HUB, True),
+                    ): bool,
+                    vol.Optional(
+                        CONF_DEFAULT_VIEW_MODE,
+                        default=opts.get(CONF_DEFAULT_VIEW_MODE, DEFAULT_VIEW_MODE),
+                    ): vol.In(["flipbook", "grid"]),
+                    vol.Optional(
+                        CONF_OFFERS_PER_PAGE,
+                        default=opts.get(CONF_OFFERS_PER_PAGE, DEFAULT_OFFERS_PER_PAGE),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=4, max=12)),
+                    vol.Optional(
+                        CONF_LEGACY_CLEANUP_MODE,
+                        default=opts.get(
+                            CONF_LEGACY_CLEANUP_MODE, DEFAULT_LEGACY_CLEANUP_MODE
+                        ),
+                    ): vol.In(["remove", "disable", "keep"]),
+                    vol.Optional(
+                        CONF_REMOVE_LEGACY_MARKETPLACE_REPOS,
+                        default=opts.get(CONF_REMOVE_LEGACY_MARKETPLACE_REPOS, False),
                     ): bool,
                 }
             )

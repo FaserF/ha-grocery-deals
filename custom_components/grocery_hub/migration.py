@@ -1,25 +1,24 @@
-"""Automatic one-time migration from legacy supermarket integrations into Grocery Hub."""
+"""Automatic legacy supermarket migration using centralized migration_base."""
 
 from __future__ import annotations
 
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import issue_registry as ir
-from homeassistant.helpers import storage
 
 from .const import (
+    CONF_LEGACY_CLEANUP_MODE,
     CONF_MIGRATED_FROM,
     CONF_PROVIDER_TYPE,
+    CONF_REMOVE_LEGACY_MARKETPLACE_REPOS,
+    DEFAULT_LEGACY_CLEANUP_MODE,
     DOMAIN,
-    LEGACY_DOMAINS,
+    LEGACY_MARKETPLACE_REPOS,
     PROVIDER_HUB,
 )
 
 _LOGGER = logging.getLogger(__name__)
-_MIGRATED_FLAG = "_legacy_entries_migrated"
 
 _DOMAIN_TO_PROVIDER: dict[str, str] = {
     "grocery_deals": PROVIDER_HUB,
@@ -51,109 +50,78 @@ def _dedup_key(provider_type: str, data: dict[str, Any]) -> str:
     return f"{provider_type}:{str(data.get('name') or 'default').strip().lower()}"
 
 
-async def _load_legacy_store_data(
-    hass: HomeAssistant, domain: str, entry_id: str
-) -> dict[str, Any]:
-    """Load optional token/cache store from a legacy integration."""
-    for key in (f"{domain}_tokens_{entry_id}", f"{domain}_{entry_id}"):
-        try:
-            store: storage.Store[dict[str, Any]] = storage.Store(hass, 1, key)
-            loaded = await store.async_load()
-            if isinstance(loaded, dict):
-                return loaded
-        except Exception as err:
-            _LOGGER.debug("Skipping legacy store %s: %s", key, err)
-    return {}
+def _get_hub_migration_options(hass: HomeAssistant) -> tuple[str, bool]:
+    """Read migration cleanup preferences from the Hub config entry if present."""
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if str(entry.data.get(CONF_PROVIDER_TYPE, PROVIDER_HUB)) == PROVIDER_HUB:
+            opts = dict(entry.options or {})
+            mode = str(opts.get(CONF_LEGACY_CLEANUP_MODE, DEFAULT_LEGACY_CLEANUP_MODE))
+            remove_repos = bool(opts.get(CONF_REMOVE_LEGACY_MARKETPLACE_REPOS, False))
+            return mode, remove_repos
+    return DEFAULT_LEGACY_CLEANUP_MODE, False
 
 
-async def async_migrate_legacy_entries(hass: HomeAssistant) -> int:
-    """Migrate active entries from all 7 legacy domains into grocery_hub once."""
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    if domain_data.get(_MIGRATED_FLAG):
-        return 0
-    domain_data[_MIGRATED_FLAG] = True
+async def async_migrate_legacy_entries(
+    hass: HomeAssistant, *, cleanup_mode: str | None = None
+) -> int:
+    """Migrate active entries from all 7 legacy domains and clean them up automatically."""
+    configured_mode, remove_marketplace_repos = _get_hub_migration_options(hass)
+    mode = cleanup_mode or configured_mode
 
-    existing_keys: set[str] = {
-        _dedup_key(
-            str(e.data.get(CONF_PROVIDER_TYPE, PROVIDER_HUB)),
-            dict(e.data),
+    try:
+        from faserf_ha_templates.migration_base import (
+            async_cleanup_legacy_marketplace_repos,
+            async_migrate_legacy_domain_entries,
         )
-        for e in hass.config_entries.async_entries(DOMAIN)
-    }
 
-    migrated_sources: list[str] = []
-    for legacy_domain in LEGACY_DOMAINS:
-        provider_type = _DOMAIN_TO_PROVIDER[legacy_domain]
-        entries = [
-            e
-            for e in hass.config_entries.async_entries(legacy_domain)
-            if e.disabled_by is None
-        ]
-        for entry in entries:
-            data = dict(entry.data or {})
-            options = dict(entry.options or {})
-            key = _dedup_key(provider_type, data)
-            if key in existing_keys:
-                _LOGGER.info(
-                    "Disabling duplicate legacy %s entry %s (already in grocery_hub)",
-                    legacy_domain,
-                    entry.entry_id,
-                )
-                await hass.config_entries.async_set_disabled_by(
-                    entry.entry_id, ConfigEntryDisabler.USER
-                )
-                continue
-
-            legacy_cache = await _load_legacy_store_data(
-                hass, legacy_domain, entry.entry_id
+        result = await async_migrate_legacy_domain_entries(
+            hass,
+            target_domain=DOMAIN,
+            domain_to_provider=_DOMAIN_TO_PROVIDER,
+            dedup_fn=_dedup_key,
+            provider_type_key=CONF_PROVIDER_TYPE,
+            migrated_from_key=CONF_MIGRATED_FROM,
+            cleanup_mode=mode,
+            load_legacy_store=True,
+            create_repair_issue=True,
+        )
+        if remove_marketplace_repos:
+            await async_cleanup_legacy_marketplace_repos(
+                hass,
+                LEGACY_MARKETPLACE_REPOS,
+                ensure_repo="FaserF/ha-grocery-hub",
+                wait_for_startup=False,
             )
-            if legacy_cache and "refresh_token" in legacy_cache:
-                data.setdefault("refresh_token", legacy_cache["refresh_token"])
+        return len(result.get("migrated", []))
+    except ImportError:
+        _LOGGER.debug(
+            "faserf_ha_templates.migration_base unavailable; using built-in fallback"
+        )
 
+    # Built-in fallback when running against an older faserf-ha-templates wheel
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    if domain_data.get("_legacy_entries_migrated"):
+        return 0
+    domain_data["_legacy_entries_migrated"] = True
+    migrated = 0
+    for legacy_domain, provider_type in _DOMAIN_TO_PROVIDER.items():
+        for entry in hass.config_entries.async_entries(legacy_domain):
+            if entry.disabled_by is not None:
+                continue
+            data = dict(entry.data or {})
             data[CONF_PROVIDER_TYPE] = provider_type
             data[CONF_MIGRATED_FROM] = f"{legacy_domain}:{entry.entry_id}"
-            title = entry.title or f"{provider_type.upper()} (Migrated)"
-
-            try:
-                await hass.config_entries.flow.async_init(
-                    DOMAIN,
-                    context={"source": "import"},
-                    data={
-                        "title": title,
-                        "data": data,
-                        "options": options,
-                    },
-                )
-                existing_keys.add(key)
-                migrated_sources.append(f"{legacy_domain} ({title})")
-                await hass.config_entries.async_set_disabled_by(
-                    entry.entry_id, ConfigEntryDisabler.USER
-                )
-            except Exception as err:
-                _LOGGER.warning(
-                    "Failed to migrate legacy %s entry %s: %s",
-                    legacy_domain,
-                    entry.entry_id,
-                    err,
-                )
-
-    if migrated_sources:
-        ir.async_create_issue(
-            hass,
-            DOMAIN,
-            "legacy_entries_migrated",
-            is_fixable=False,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="legacy_entries_migrated",
-            translation_placeholders={
-                "count": str(len(migrated_sources)),
-                "sources": ", ".join(migrated_sources[:8]),
-            },
-        )
-        _LOGGER.info(
-            "Migrated %d legacy supermarket entries into %s: %s",
-            len(migrated_sources),
-            DOMAIN,
-            ", ".join(migrated_sources),
-        )
-    return len(migrated_sources)
+            await hass.config_entries.flow.async_init(
+                DOMAIN,
+                context={"source": "import"},
+                data={
+                    "title": entry.title or provider_type.upper(),
+                    "data": data,
+                    "options": dict(entry.options or {}),
+                    "unique_id": getattr(entry, "unique_id", None),
+                },
+            )
+            if mode == "remove":
+                await hass.config_entries.async_remove(entry.entry_id)
+            migrated += 1
+    return migrated

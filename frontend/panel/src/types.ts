@@ -68,6 +68,8 @@ export interface CatalogPayload {
   product_filters: string[];
   todo_entities: TodoEntity[];
   default_todo_entity: string;
+  default_view_mode?: "flipbook" | "grid";
+  offers_per_page?: number;
   last_updated?: string;
 }
 

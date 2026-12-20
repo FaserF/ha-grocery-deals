@@ -60,6 +60,8 @@ class LoyaltyCardQrImage(
         )
         self._cached_png: bytes | None = None
         self._cached_id: str | None = None
+        if self.loyalty_id:
+            self._attr_image_last_updated = dt_util.now()
 
     @property
     def loyalty_id(self) -> str | None:

@@ -80,6 +80,11 @@
           "show_in_sidebar": "Show Grocery Hub in sidebar",
           "auto_detect_providers": "Auto-include all connected stores",
           "default_todo_entity": "Default Shopping List (todo.*)",
+          "sync_receipts_to_finance_hub": "Auto-sync receipts to Finance Hub",
+          "default_view_mode": "Default catalog view (flipbook / grid)",
+          "offers_per_page": "Offers per flyer page (4–12)",
+          "legacy_cleanup_mode": "Legacy entry cleanup (remove / disable / keep)",
+          "remove_legacy_marketplace_repos": "Auto-remove legacy repos from HA Marketplace",
           "card_number": "Loyalty Card Number",
           "auto_activate_coupons": "Auto-activate Lidl Plus coupons"
         }
@@ -89,7 +94,7 @@
   "issues": {
     "legacy_entries_migrated": {
       "title": "Migrated {count} legacy supermarket entries to Grocery Hub",
-      "description": "The following legacy integrations were automatically migrated and disabled: {sources}. Please verify your stores in the Grocery Hub panel."
+      "description": "The following legacy integrations were automatically migrated and cleaned up: {sources}. Please verify your stores in the Grocery Hub panel."
     }
   }
 }

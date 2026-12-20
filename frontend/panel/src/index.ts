@@ -36,6 +36,7 @@ export class GroceryHubPanel extends HaPanelBase {
   @state() private _hubToast = "";
 
   private _loadedOnce = false;
+  private _appliedDefaultMode = false;
   private _resizeHandler = () => {
     this._twoUp = window.innerWidth >= 960;
   };
@@ -86,6 +87,10 @@ export class GroceryHubPanel extends HaPanelBase {
       ]);
       this._catalog = cat;
       this._loyalty = loy;
+      if (!this._appliedDefaultMode && cat?.default_view_mode) {
+        this._mode = cat.default_view_mode === "grid" ? "grid" : "flipbook";
+        this._appliedDefaultMode = true;
+      }
     } catch (err) {
       console.error("Failed loading Grocery Hub data:", err);
       this._showToast("Failed to load catalog");

@@ -49,6 +49,10 @@ CONF_ENABLED_PROVIDERS: Final = "enabled_providers"
 CONF_SHOW_IN_SIDEBAR: Final = "show_in_sidebar"
 CONF_DEFAULT_TODO_ENTITY: Final = "default_todo_entity"
 CONF_SYNC_RECEIPTS_FINANCE_HUB: Final = "sync_receipts_to_finance_hub"
+CONF_LEGACY_CLEANUP_MODE: Final = "legacy_cleanup_mode"
+CONF_REMOVE_LEGACY_MARKETPLACE_REPOS: Final = "remove_legacy_marketplace_repos"
+CONF_DEFAULT_VIEW_MODE: Final = "default_view_mode"
+CONF_OFFERS_PER_PAGE: Final = "offers_per_page"
 CONF_CARD_NUMBER: Final = "card_number"
 CONF_MARKET_ID: Final = "market_id"
 CONF_ZIP_CODE: Final = "zip_code"
@@ -60,6 +64,17 @@ DEFAULT_UPDATE_INTERVAL: Final = 6  # hours
 MIN_UPDATE_INTERVAL: Final = 1  # hours
 MAX_UPDATE_INTERVAL: Final = 24  # hours
 DEFAULT_SHOW_IN_SIDEBAR: Final = True
+DEFAULT_LEGACY_CLEANUP_MODE: Final = "remove"
+DEFAULT_VIEW_MODE: Final = "flipbook"
+DEFAULT_OFFERS_PER_PAGE: Final = 6
+LEGACY_MARKETPLACE_REPOS: Final[tuple[str, ...]] = (
+    "faserf/ha-rewe",
+    "faserf/ha-edeka",
+    "faserf/ha-lidl",
+    "faserf/ha-aldi",
+    "faserf/ha-norma",
+    "faserf/ha-penny",
+)
 
 # Store brand themes for simulated Blätterkatalog UI
 STORE_THEMES: Final[dict[str, dict[str, str]]] = {

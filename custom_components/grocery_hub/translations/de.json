@@ -80,6 +80,11 @@
           "show_in_sidebar": "Grocery Hub in Seitenleiste anzeigen",
           "auto_detect_providers": "Alle verbundenen Märkte automatisch einbinden",
           "default_todo_entity": "Standard-Einkaufsliste (todo.*)",
+          "sync_receipts_to_finance_hub": "Kassenbons automatisch mit Finance Hub synchronisieren",
+          "default_view_mode": "Standard-Katalogansicht (flipbook / grid)",
+          "offers_per_page": "Angebote pro Prospektseite (4–12)",
+          "legacy_cleanup_mode": "Aufräumen alter Einträge (remove / disable / keep)",
+          "remove_legacy_marketplace_repos": "Alte Repos automatisch aus HA Marketplace entfernen",
           "card_number": "Kundenkartennummer",
           "auto_activate_coupons": "Lidl Plus Coupons automatisch aktivieren"
         }
@@ -89,7 +94,7 @@
   "issues": {
     "legacy_entries_migrated": {
       "title": "{count} alte Supermarkt-Einträge in Grocery Hub migriert",
-      "description": "Folgende bisherige Integrationen wurden automatisch übernommen und deaktiviert: {sources}. Bitte prüfe deine Märkte im Grocery Hub Panel."
+      "description": "Folgende bisherige Integrationen wurden automatisch übernommen und bereinigt: {sources}. Bitte prüfe deine Märkte im Grocery Hub Panel."
     }
   }
 }

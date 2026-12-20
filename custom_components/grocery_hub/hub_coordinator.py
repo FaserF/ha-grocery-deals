@@ -16,10 +16,14 @@ from homeassistant.util import dt as dt_util
 from .const import (
     ALL_PROVIDERS,
     CONF_AUTO_DETECT_PROVIDERS,
+    CONF_DEFAULT_VIEW_MODE,
     CONF_ENABLED_PROVIDERS,
+    CONF_OFFERS_PER_PAGE,
     CONF_PRODUCT_FILTERS,
     CONF_UPDATE_INTERVAL,
+    DEFAULT_OFFERS_PER_PAGE,
     DEFAULT_UPDATE_INTERVAL,
+    DEFAULT_VIEW_MODE,
     DOMAIN,
     STORE_THEMES,
 )
@@ -80,6 +84,12 @@ class GroceryHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.enabled_providers: list[str] = list(
             config.get(CONF_ENABLED_PROVIDERS, ALL_PROVIDERS)
         )
+        self.default_view_mode: str = str(
+            config.get(CONF_DEFAULT_VIEW_MODE, DEFAULT_VIEW_MODE)
+        )
+        self.offers_per_page: int = max(
+            4, min(12, int(config.get(CONF_OFFERS_PER_PAGE, DEFAULT_OFFERS_PER_PAGE)))
+        )
         self.store: storage.Store[dict[str, Any]] = storage.Store(
             hass, 1, f"{DOMAIN}_hub"
         )
@@ -93,6 +103,11 @@ class GroceryHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             name="Grocery Hub Coordinator",
             update_interval=timedelta(hours=interval_hours),
         )
+        self.data = {
+            "filters": {},
+            "total_offers": 0,
+            "store_count": 0,
+        }
 
     def get_provider_coordinators(self) -> list[BaseGroceryProviderCoordinator]:
         """Return all active provider coordinators registered under DOMAIN."""
@@ -232,7 +247,7 @@ class GroceryHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Build full WebSocket catalog payload for the Blätterkatalog Web UI."""
         offers = self.get_all_offers()
         stores = self.get_store_summaries(offers)
-        pages_by_store = _group_flyer_pages(offers, per_page=6)
+        pages_by_store = _group_flyer_pages(offers, per_page=self.offers_per_page)
         watchlist = [self.compare_query(f, offers) for f in self.product_filters]
         return {
             "stores": stores,
@@ -240,6 +255,8 @@ class GroceryHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "pages_by_store": pages_by_store,
             "watchlist": watchlist,
             "product_filters": list(self.product_filters),
+            "default_view_mode": self.default_view_mode,
+            "offers_per_page": self.offers_per_page,
             "last_updated": dt_util.now().isoformat(),
         }
 
