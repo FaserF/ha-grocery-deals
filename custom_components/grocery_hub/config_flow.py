@@ -8,6 +8,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     ALL_PROVIDERS,
     CONF_AUTO_ACTIVATE_COUPONS,
@@ -53,7 +54,7 @@ def _parse_filters(raw: Any) -> list[str]:
     return []
 
 
-class GroceryHubConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class GroceryHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Unified setup menu for Grocery Hub and all 6 supermarket providers."""
 
     VERSION = 1
@@ -253,7 +254,7 @@ class GroceryHubConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return GroceryHubOptionsFlow(config_entry)
 
 
-class GroceryHubOptionsFlow(config_entries.OptionsFlow):
+class GroceryHubOptionsFlow(BaseOptionsFlow):
     """Options flow for both the central Hub and individual store providers."""
 
     def __init__(self, entry: config_entries.ConfigEntry) -> None:

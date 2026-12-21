@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Grocery Hub Einrichtung",
-        "description": "Zentralen Grocery Hub hinzufügen oder einen Supermarkt verbinden.",
+        "description": "{start_banner}\n\nZentralen Grocery Hub hinzufügen oder einen Supermarkt verbinden.",
         "menu_options": {
           "hub": "Grocery Hub (Zentraler Aggregator & Blätterkatalog)",
           "rewe": "REWE (Angebote, Bonus & Treue-QR)",
@@ -72,13 +72,25 @@
     "error": {
       "cannot_connect": "Verbindung fehlgeschlagen. Bitte Host, Netzwerk oder Dienst prüfen.",
       "invalid_auth": "Ungültige Zugangsdaten.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
+      "invalid_url": "Ungültiges URL-Format.",
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen."
     },
     "abort": {
-      "already_configured": "Dieser Dienst ist bereits eingerichtet."
+      "already_configured": "Dieser Dienst ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Authentifizierung erfolgreich.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
+      "single_instance_allowed": "Es wird nur eine Instanz unterstützt.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "progress": {
-      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft...",
+      "discovering": "Suche nach lokalen Diensten und Geräten...",
+      "searching": "Suche verfügbare Einträge...",
+      "validating": "Zugangsdaten werden geprüft und Metadaten geladen...",
+      "authenticating": "Authentifizierung läuft...",
+      "loading": "Optionen und Dienstfunktionen werden geladen..."
     }
   },
   "options": {
