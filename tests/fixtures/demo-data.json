@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "domain": "grocery_hub",
+  "integration_name": "Grocery Hub",
+  "panel": {
+    "element": "grocery-hub-panel",
+    "entry": "custom_components/grocery_hub/static/panel/grocery-hub-panel.js",
+    "title": "Grocery Hub"
+  },
+  "config_entries": [
+    {
+      "entry_id": "grocery_hub_demo_entry",
+      "domain": "grocery_hub",
+      "title": "Grocery Hub (Demo)",
+      "state": "loaded",
+      "supports_options": true
+    }
+  ],
+  "devices": [
+    {
+      "id": "grocery_hub_demo_device",
+      "name": "Grocery Hub Hub",
+      "manufacturer": "FaserF",
+      "model": "Grocery Hub",
+      "sw_version": "1.0.0",
+      "identifiers": [["grocery_hub", "demo"]]
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "sensor.grocery_hub_status",
+      "platform": "grocery_hub",
+      "device_id": "grocery_hub_demo_device",
+      "config_entry_id": "grocery_hub_demo_entry",
+      "name": "Status",
+      "original_name": "Status",
+      "disabled_by": null
+    },
+    {
+      "entity_id": "switch.grocery_hub_enabled",
+      "platform": "grocery_hub",
+      "device_id": "grocery_hub_demo_device",
+      "config_entry_id": "grocery_hub_demo_entry",
+      "name": "Enabled",
+      "original_name": "Enabled",
+      "disabled_by": null
+    }
+  ],
+  "states": {
+    "sensor.grocery_hub_status": {
+      "entity_id": "sensor.grocery_hub_status",
+      "state": "Connected",
+      "attributes": { "friendly_name": "Status" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    },
+    "switch.grocery_hub_enabled": {
+      "entity_id": "switch.grocery_hub_enabled",
+      "state": "on",
+      "attributes": { "friendly_name": "Enabled" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    }
+  },
+  "options_flow": {
+    "flow_id": "grocery_hub_demo_flow",
+    "type": "form",
+    "step_id": "init",
+    "data_schema": [
+      { "name": "scan_interval", "type": "integer", "default": 30, "description": { "suggested_value": 30 } }
+    ]
+  },
+  "translations": {},
+  "ws_responses": {},
+  "scenarios": {
+    "default": { "label": "Normal Operation", "states": {} },
+    "attention": {
+      "label": "Warning State",
+      "states": {
+        "sensor.grocery_hub_status": { "state": "Degraded", "attributes": { "friendly_name": "Status" } }
+      }
+    }
+  }
+}
