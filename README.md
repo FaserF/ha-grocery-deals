@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/github/license/FaserF/ha-grocery-deals.svg?style=flat-square)](LICENSE)
 [![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-grocery-deals&category=integration)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=grocery_hub)
-[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-grocery-hub/)
+[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-grocery-deals/)
 <!-- ha-marketplace:exclude-end -->
 
 Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for REWE, EDEKA/Netto, Lidl (+ Lidl Plus), ALDI Nord/Süd, Norma, and PENNY.
@@ -23,16 +23,16 @@ Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for R
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-grocery-hub/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-grocery-deals/issues) |
+| [📖 Docs](https://faserf.github.io/ha-grocery-deals/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-grocery-deals/issues) |
 | [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
 ## 📖 Documentation & Guides
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-grocery-hub/](https://faserf.github.io/ha-grocery-hub/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Browse the interactive documentation UI at **[https://faserf.github.io/ha-grocery-deals/](https://faserf.github.io/ha-grocery-deals/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
-[🛡️ Security](https://faserf.github.io/ha-grocery-hub/security/)
+[🛡️ Security](https://faserf.github.io/ha-grocery-deals/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:custom-start -->
@@ -67,7 +67,7 @@ Unified Home Assistant Supermarket Hub & **Simulated Digital *Blätterkatalog***
 ### Home Assistant Marketplace (fka HACS) (Recommended)
 
 1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
-2. Search for **ha-grocery-hub** (or add `https://github.com/FaserF/ha-grocery-deals` as a custom repository).
+2. Search for **ha-grocery-deals** (or add `https://github.com/FaserF/ha-grocery-deals` as a custom repository).
 3. Download the integration and restart Home Assistant.
 4. Add the integration via **Settings → Devices & Services → Add Integration** (`grocery_hub`).
 

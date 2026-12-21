@@ -9,6 +9,8 @@ type: ha-integration
 deprecated: false
 ha_integration:
   domain: grocery_hub
+keep_local_workflows:
+  - update_rewe_certs.yml
 pages:
   enabled: true
 sponsors:
@@ -18,11 +20,11 @@ sponsors:
 readme:
   managed: true
   owner: FaserF
-  repo_name: ha-grocery-hub
+  repo_name: ha-grocery-deals
   title: Grocery Hub
   tagline: Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog
     for REWE, EDEKA/Netto, Lidl (+ Lidl Plus), ALDI Nord/Süd, Norma, and PENNY.
-  docs_url: https://faserf.github.io/ha-grocery-hub/
+  docs_url: https://faserf.github.io/ha-grocery-deals/
   banner:
     mode: capsule
   quick_links: true
