@@ -99,7 +99,7 @@ class Store:
                 self.latitude = float(data["latitude"])
             if data.get("longitude"):
                 self.longitude = float(data["longitude"])
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             pass
 
     @property
