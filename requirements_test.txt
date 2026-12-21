@@ -1,5 +1,5 @@
-faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v6.0.0/faserf_ha_templates-6.0.0-py3-none-any.whl
+faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v6.0.1/faserf_ha_templates-6.0.1-py3-none-any.whl
 curl_cffi==0.17.1
-pydantic==2.14.4
+pydantic>=2.13,<3
 pypdf==7.4.2
 qrcode[pil]==8.3.1
