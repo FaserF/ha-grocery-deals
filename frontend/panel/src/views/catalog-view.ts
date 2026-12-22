@@ -31,7 +31,7 @@ export interface CatalogViewProps {
 export function renderCatalogView(props: CatalogViewProps): TemplateResult {
   const { payload, selectedStore, mode, pageIndex, twoUp, filter, loading, cb } = props;
   if (!payload && loading) {
-    return html`<div class="gh-card gh-empty">Loading digital Blätterkatalog…</div>`;
+    return html`<div class="gh-card gh-empty">Loading digital Flyer Catalog…</div>`;
   }
   const stores = payload?.stores || [];
   const storeMap = new Map<string, StoreMeta>(stores.map((s) => [s.id, s]));
@@ -59,14 +59,20 @@ export function renderCatalogView(props: CatalogViewProps): TemplateResult {
   return html`
     <div class="gh-wrap">
       <div class="gh-toolbar">
-        <div class="gh-seg">
+        <div class="gh-seg" role="tablist" aria-label="Catalog view mode">
           <button
+            type="button"
+            role="tab"
+            aria-selected=${mode === "flipbook" ? "true" : "false"}
             class=${mode === "flipbook" ? "active" : ""}
             @click=${() => props.onModeChange("flipbook")}
           >
-            📖 Blätterkatalog
+            📖 Flyer Catalog
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected=${mode === "grid" ? "true" : "false"}
             class=${mode === "grid" ? "active" : ""}
             @click=${() => props.onModeChange("grid")}
           >
@@ -82,7 +88,7 @@ export function renderCatalogView(props: CatalogViewProps): TemplateResult {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  ↗ Official Prospekt
+                  ↗ Official Flyer
                 </a>
               `
             : nothing}
