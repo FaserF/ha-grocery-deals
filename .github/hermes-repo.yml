@@ -1,0 +1,20 @@
+line_limit:
+  exclude:
+  - path: custom_components/grocery_hub/static/panel/grocery-hub-panel.js
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/grocery_hub/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/overview-view.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/grocery_hub/providers/penny/api.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/chat.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/grocery_hub/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/grocery_hub/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/panel-shell/styles.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/grocery_hub/providers/lidl/coupons.py
+    reason: legacy pre-v8 file pending modular split

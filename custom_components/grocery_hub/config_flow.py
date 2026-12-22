@@ -259,7 +259,7 @@ class GroceryHubOptionsFlow(BaseOptionsFlow):
 
     def __init__(self, entry: config_entries.ConfigEntry) -> None:
         """Initialize options flow."""
-        self._entry = entry
+        super().__init__(entry)
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
