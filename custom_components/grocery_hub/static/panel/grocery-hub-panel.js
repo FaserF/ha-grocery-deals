@@ -584,7 +584,7 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "architecture-overview",
 			title: "🏗️ Architecture Overview",
-			html: "<p>Unified Home Assistant Supermarket Hub &amp; Simulated Digital Blätterkatalog for REWE, EDEKA/Netto, Lidl (+ Lidl Plus), ALDI Nord/Süd, Norma, and PENNY. (<code>v2.0.0-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-grocery-deals</code></li>\n<li><strong>HA Domain:</strong> <code>grocery_hub</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 6 option(s)</li>\n</ul>"
+			html: "<p>Unified Home Assistant Supermarket Hub &amp; Simulated Digital Blätterkatalog for REWE, EDEKA/Netto, Lidl (+ Lidl Plus), ALDI Nord/Süd, Norma, and PENNY. (<code>v2.0.0-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-grocery-deals</code></li>\n<li><strong>HA Domain:</strong> <code>grocery_hub</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 3 option(s)</li>\n</ul>"
 		},
 		{
 			id: "prerequisites",
@@ -857,7 +857,7 @@ function ri(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = ur(e?.getAttribute("data-faserf-theme"));
+	let i = ur(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return F(rr, i.theme), F(ir, e ? "1" : "0"), {
@@ -1558,7 +1558,7 @@ var ao, oo = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -6427,7 +6427,7 @@ var op = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -6439,7 +6439,7 @@ var op = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
