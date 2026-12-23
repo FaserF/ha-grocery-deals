@@ -59,7 +59,10 @@ for _sym in _cf_helpers.__all__:
 _LOGGER = logging.getLogger(__name__)
 type NextStep = Callable[[], Any]
 if TYPE_CHECKING:
-    _OPTIONS_FLOW_BASE: type[config_entries.OptionsFlow] = config_entries.OptionsFlow
+    from .config_flow_helpers import *  # noqa: F403
+
+    class _OPTIONS_FLOW_BASE(config_entries.OptionsFlow):
+        pass
 else:
     _OPTIONS_FLOW_BASE = getattr(
         config_entries, "OptionsFlowWithReload", config_entries.OptionsFlow
