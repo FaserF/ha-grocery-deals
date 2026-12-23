@@ -37,6 +37,7 @@ def _dedup_key(provider_type: str, data: dict[str, Any]) -> str:
         return "hub:primary"
     for field_name in (
         "market_id",
+        "store_id",
         "store_key",
         "account_key",
         "rewe_id",
@@ -89,7 +90,7 @@ async def async_migrate_legacy_entries(
             await async_cleanup_legacy_marketplace_repos(
                 hass,
                 LEGACY_MARKETPLACE_REPOS,
-                ensure_repo="FaserF/ha-grocery-hub",
+                ensure_repo="FaserF/ha-grocery-deals",
                 wait_for_startup=False,
             )
         return len(result.get("migrated", []))
