@@ -35,30 +35,73 @@ Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for R
 [🛡️ Security](https://faserf.github.io/ha-grocery-deals/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-Unified Home Assistant Supermarket Hub & **Simulated Digital *Blätterkatalog*** Web UI consolidating **REWE**, **EDEKA / Netto Marken-Discount**, **Lidl (+ Lidl Plus)**, **ALDI (Nord & Süd)**, **Norma**, and **PENNY (eBons)** into a single integration.
+<!-- readme:auto-start -->
 
-> [!NOTE]
-> **Automatic Migration:** Existing active config entries from `grocery_deals`, `rewe`, `edeka`, `lidl`, `aldi`, `norma`, and `penny` are **automatically migrated and disabled** on startup by `grocery_hub`.
+## 🏗️ Architecture Overview
 
-## Supported Supermarkets
+Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for REWE, EDEKA/Netto, Lidl (+ Lidl Plus), ALDI Nord/Süd, Norma, and PENNY. (`v2.0.0-dev0`)
 
-| Provider | Offers & Flyers | Loyalty Card QR | Extras |
-|---|---|---|---|
-| **REWE** | Current & next week, Bonus | ✅ | Auto mTLS cert bootstrap |
-| **EDEKA / Netto** | Weekly & app deals | ✅ | Mobile B2C JSON API + Netto |
-| **Lidl / Lidl Plus** | Weekly offers & brochures | ✅ | Coupons + 1-click activate |
-| **ALDI (Nord & Süd)** | Weekly flyers & hotspots | — | Publitas flyer spreads |
-| **Norma** | Weekly discounts | ✅ | Coupons |
-| **PENNY** | — | — | eBon PDF receipts & spend tracking |
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-grocery-deals`
+- **HA Domain:** `grocery_hub` (`cloud_polling`)
+- **Detected CLI Flags:** 3 option(s)
 
-## Embedded Web UI (`Grocery Hub` sidebar panel)
+## 📋 Prerequisites
 
-- **Start Page — Simulated Digital *Blätterkatalog***: Store-branded 2-page desktop spreads / single mobile pages, category chapter jump pills, authentic yellow/red price tags, UVP strikethrough, `-XX%` badges, base prices, swipe/keyboard `←/→` navigation, and automatic fallback to the SSRF-safe `/api/grocery_hub/image` proxy.
-- **Grid & Compare**: Instant search, discount/price/store sorting, bonus-only filter, and Watchlist cross-store best-price comparison.
-- **1-Click Shopping List**: Add any offer directly to a Home Assistant `todo.*` shopping list.
-- **Loyalty & Coupons**: Full-brightness cashier-ready QR codes, Lidl Plus coupon activation, and PENNY eBon receipts.
-<!-- readme:custom-end -->
+- Home Assistant `2025.1.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
+
+## 🚀 Quickstart
+
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/grocery_hub` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **Grocery Hub**.
+
+## ⚙️ Configuration
+
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `product_filters` | `config:hub, options:init` | `string/auto` | Watchlist keywords (comma-separated) |
+| `update_interval` | `config:hub, options:init` | `string/auto` | Update interval (hours) |
+| `show_in_sidebar` | `config:hub, options:init` | `string/auto` | Show Grocery Hub in sidebar |
+| `auto_detect_providers` | `config:hub, options:init` | `string/auto` | Auto-include all connected stores |
+| `default_todo_entity` | `config:hub, options:init` | `string/auto` | Default Shopping List (todo.*) |
+| `zip_code` | `config:rewe` | `string/auto` | ZIP Code |
+| `market_id` | `config:rewe, config:edeka, config:norma` | `string/auto` | Market ID (optional) |
+| `card_number` | `config:rewe, config:edeka, config:lidl, config:norma, options:init` | `string/auto` | Loyalty / Bonus Card Number (optional) |
+| `is_netto` | `config:edeka` | `string/auto` | Netto Marken-Discount market |
+| `country` | `config:lidl` | `string/auto` | Country code (e.g. DE, AT, CH) |
+| `store_key` | `config:lidl` | `string/auto` | Store Key |
+| `refresh_token` | `config:lidl` | `string/auto` | Lidl Plus Refresh Token (optional) |
+| `region` | `config:aldi` | `string/auto` | ALDI Region (sued / nord) |
+| `rewe_id` | `config:penny` | `string/auto` | REWE/PENNY Account ID (optional) |
+| `sync_receipts_to_finance_hub` | `options:init` | `option` | Auto-sync receipts to Finance Hub |
+| `default_view_mode` | `options:init` | `option` | Default catalog view (flipbook / grid) |
+| `offers_per_page` | `options:init` | `option` | Offers per flyer page (4–12) |
+| `legacy_cleanup_mode` | `options:init` | `option` | Legacy entry cleanup (remove / disable / keep) |
+| `remove_legacy_marketplace_repos` | `options:init` | `option` | Auto-remove legacy repos from HA Marketplace |
+| `auto_activate_coupons` | `options:init` | `option` | Auto-activate Lidl Plus coupons |
+
+## 🔌 Services & Endpoints
+
+**Home Assistant Services:** `grocery_hub.activate_coupon`, `grocery_hub.refresh_all`
+
+## 🔗 Automatic FaserF Ecosystem Connectors
+
+| Connector | Protocol | Integration |
+| :--- | :--- | :--- |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
+
+## 🛠️ Troubleshooting
+
+- `cannot_connect`: Failed to connect. Please check host, network, or service availability.
+- `invalid_auth`: Invalid authentication credentials.
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: Unexpected error occurred.
+
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
