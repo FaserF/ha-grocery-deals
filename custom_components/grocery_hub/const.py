@@ -8,7 +8,7 @@ DOMAIN: Final = "grocery_hub"
 ATTRIBUTION: Final = (
     "Data provided by REWE, EDEKA/Netto, Lidl, ALDI Nord/Süd, Norma and PENNY"
 )
-PLATFORMS: Final = ["sensor", "binary_sensor", "button", "image"]
+PLATFORMS: Final = ["sensor", "binary_sensor", "button", "image", "update"]
 
 # Provider discriminators stored in entry.data[CONF_PROVIDER_TYPE]
 CONF_PROVIDER_TYPE: Final = "provider_type"
