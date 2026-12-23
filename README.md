@@ -75,6 +75,9 @@ Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for R
 | `refresh_token` | `config:lidl` | `string/auto` | Lidl Plus Refresh Token (optional) |
 | `region` | `config:aldi` | `string/auto` | ALDI Region (sued / nord) |
 | `rewe_id` | `config:penny` | `string/auto` | REWE/PENNY Account ID (optional) |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `sync_receipts_to_finance_hub` | `options:init` | `option` | Auto-sync receipts to Finance Hub |
 | `default_view_mode` | `options:init` | `option` | Default catalog view (flipbook / grid) |
 | `offers_per_page` | `options:init` | `option` | Offers per flyer page (4–12) |
@@ -98,6 +101,7 @@ Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for R
 - `invalid_auth`: Invalid authentication credentials.
 - `invalid_url`: Invalid URL format.
 - `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
 - `timeout`: Connection timed out. Please try again.
 - `unknown`: Unexpected error occurred.
 
