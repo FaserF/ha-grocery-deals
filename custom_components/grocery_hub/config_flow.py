@@ -200,6 +200,8 @@ class GroceryHubConfigFlow(BaseConfigFlow, domain=DOMAIN):
             user_input,
             extra_schema={
                 vol.Optional(CONF_MARKET_ID, default="default"): str,
+                vol.Optional("username", default=""): str,
+                vol.Optional("password", default=""): str,
                 vol.Optional(CONF_CARD_NUMBER, default=""): str,
             },
         )
@@ -303,9 +305,12 @@ class GroceryHubOptionsFlow(BaseOptionsFlow):
                 new_opts[CONF_OFFERS_PER_PAGE] = int(
                     user_input.get(CONF_OFFERS_PER_PAGE, DEFAULT_OFFERS_PER_PAGE)
                 )
-                new_opts[CONF_ENABLED_PROVIDERS] = list(
-                    user_input.get(CONF_ENABLED_PROVIDERS, ALL_PROVIDERS)
-                )
+                if CONF_ENABLED_PROVIDERS in user_input:
+                    new_opts[CONF_ENABLED_PROVIDERS] = list(
+                        user_input[CONF_ENABLED_PROVIDERS]
+                    )
+                else:
+                    new_opts.setdefault(CONF_ENABLED_PROVIDERS, list(ALL_PROVIDERS))
             else:
                 new_opts[CONF_UPDATE_INTERVAL] = int(
                     user_input.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
@@ -314,10 +319,24 @@ class GroceryHubOptionsFlow(BaseOptionsFlow):
                     new_opts[CONF_CARD_NUMBER] = str(
                         user_input[CONF_CARD_NUMBER]
                     ).strip()
+                if CONF_PRODUCT_FILTERS in user_input:
+                    new_opts[CONF_PRODUCT_FILTERS] = _parse_filters(
+                        user_input[CONF_PRODUCT_FILTERS]
+                    )
                 if CONF_AUTO_ACTIVATE_COUPONS in user_input:
                     new_opts[CONF_AUTO_ACTIVATE_COUPONS] = bool(
                         user_input[CONF_AUTO_ACTIVATE_COUPONS]
                     )
+                if "skip_special_coupons" in user_input:
+                    new_opts["skip_special_coupons"] = bool(
+                        user_input["skip_special_coupons"]
+                    )
+                if "username" in user_input:
+                    new_opts["username"] = str(user_input["username"]).strip()
+                if "password" in user_input and user_input["password"]:
+                    new_opts["password"] = str(user_input["password"])
+                if "user_token" in user_input:
+                    new_opts["user_token"] = str(user_input["user_token"]).strip()
             return self.async_create_entry(title="", data=new_opts)
 
         if provider_type == PROVIDER_HUB:
@@ -394,13 +413,65 @@ class GroceryHubOptionsFlow(BaseOptionsFlow):
                         ),
                     )
                 ] = str
-            if provider_type == PROVIDER_LIDL:
+            if provider_type in (
+                PROVIDER_REWE,
+                PROVIDER_EDEKA,
+                PROVIDER_ALDI,
+                PROVIDER_NORMA,
+            ):
+                fields[
+                    vol.Optional(
+                        CONF_PRODUCT_FILTERS,
+                        default=", ".join(opts.get(CONF_PRODUCT_FILTERS, [])),
+                    )
+                ] = str
+            if provider_type in (
+                PROVIDER_REWE,
+                PROVIDER_EDEKA,
+                PROVIDER_LIDL,
+                PROVIDER_NORMA,
+            ):
                 fields[
                     vol.Optional(
                         CONF_AUTO_ACTIVATE_COUPONS,
                         default=bool(opts.get(CONF_AUTO_ACTIVATE_COUPONS, False)),
                     )
                 ] = bool
+            if provider_type == PROVIDER_LIDL:
+                fields[
+                    vol.Optional(
+                        "skip_special_coupons",
+                        default=bool(opts.get("skip_special_coupons", False)),
+                    )
+                ] = bool
+            if provider_type in (PROVIDER_REWE, PROVIDER_EDEKA):
+                fields[
+                    vol.Optional(
+                        "user_token",
+                        default=str(opts.get("user_token") or ""),
+                    )
+                ] = str
+            if provider_type == PROVIDER_NORMA:
+                fields[
+                    vol.Optional(
+                        "username",
+                        default=str(
+                            opts.get("username")
+                            or self._entry.data.get("username")
+                            or ""
+                        ),
+                    )
+                ] = str
+                fields[
+                    vol.Optional(
+                        "password",
+                        default=str(
+                            opts.get("password")
+                            or self._entry.data.get("password")
+                            or ""
+                        ),
+                    )
+                ] = str
             schema = vol.Schema(fields)
 
         return self.async_show_form(

@@ -34,8 +34,8 @@ class NormaProviderCoordinator(BaseGroceryProviderCoordinator):
             entry.data.get(CONF_MARKET_ID) or entry.data.get("store_id") or "default"
         )
         self._client = NormaAPIClient(
-            username=entry.data.get("username"),
-            password=entry.data.get("password"),
+            username=entry.options.get("username") or entry.data.get("username"),
+            password=entry.options.get("password") or entry.data.get("password"),
         )
 
     async def _async_update_data(self) -> dict[str, Any]:
