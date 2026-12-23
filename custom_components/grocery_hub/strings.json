@@ -67,6 +67,15 @@
         "data": {
           "rewe_id": "REWE/PENNY Account ID (optional)"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Optional Community Support",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing",
+          "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+          "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        }
       }
     },
     "error": {
@@ -75,7 +84,8 @@
       "unknown": "Unexpected error occurred.",
       "timeout": "Connection timed out. Please try again.",
       "invalid_url": "Invalid URL format.",
-      "no_results": "No matching results found. Please adjust your search."
+      "no_results": "No matching results found. Please adjust your search.",
+      "privacy_required": "Please confirm the data processing notice to continue."
     },
     "abort": {
       "already_configured": "This service is already configured.",
@@ -110,6 +120,15 @@
           "remove_legacy_marketplace_repos": "Auto-remove legacy repos from HA Marketplace",
           "card_number": "Loyalty Card Number",
           "auto_activate_coupons": "Auto-activate Lidl Plus coupons"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       }
     }

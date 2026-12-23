@@ -67,6 +67,15 @@
         "data": {
           "rewe_id": "REWE/PENNY Konto-ID (optional)"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Optionale Community-Hilfe",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}\n\n{sentinel_status_hint}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
+          "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
+          "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        }
       }
     },
     "error": {
@@ -75,7 +84,8 @@
       "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
       "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
       "invalid_url": "Ungültiges URL-Format.",
-      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen."
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
     },
     "abort": {
       "already_configured": "Dieser Dienst ist bereits eingerichtet.",
@@ -110,6 +120,15 @@
           "remove_legacy_marketplace_repos": "Alte Repos automatisch aus HA Marketplace entfernen",
           "card_number": "Kundenkartennummer",
           "auto_activate_coupons": "Lidl Plus Coupons automatisch aktivieren"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            }
+          }
         }
       }
     }
