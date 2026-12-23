@@ -579,17 +579,42 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "documentation-guides",
 			title: "📖 Documentation & Guides",
-			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-grocery-deals/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-grocery-deals/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-grocery-deals/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>\n<p>Unified Home Assistant Supermarket Hub &amp; **Simulated Digital *Blätterkatalog*<strong> Web UI consolidating </strong>REWE<strong>, </strong>EDEKA / Netto Marken-Discount<strong>, </strong>Lidl (+ Lidl Plus)<strong>, </strong>ALDI (Nord &amp; Süd)<strong>, </strong>Norma<strong>, and </strong>PENNY (eBons)** into a single integration.</p>\n<p>&gt; [!NOTE]</p>\n<p>&gt; <strong>Automatic Migration:</strong> Existing active config entries from <code>grocery_deals</code>, <code>rewe</code>, <code>edeka</code>, <code>lidl</code>, <code>aldi</code>, <code>norma</code>, and <code>penny</code> are <strong>automatically migrated and disabled</strong> on startup by <code>grocery_hub</code>.</p>"
+			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-grocery-deals/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-grocery-deals/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-grocery-deals/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
 		},
 		{
-			id: "supported-supermarkets",
-			title: "Supported Supermarkets",
-			html: "<p>| Provider | Offers &amp; Flyers | Loyalty Card QR | Extras |</p>\n<p>|---|---|---|---|</p>\n<p>| <strong>REWE</strong> | Current &amp; next week, Bonus | ✅ | Auto mTLS cert bootstrap |</p>\n<p>| <strong>EDEKA / Netto</strong> | Weekly &amp; app deals | ✅ | Mobile B2C JSON API + Netto |</p>\n<p>| <strong>Lidl / Lidl Plus</strong> | Weekly offers &amp; brochures | ✅ | Coupons + 1-click activate |</p>\n<p>| <strong>ALDI (Nord &amp; Süd)</strong> | Weekly flyers &amp; hotspots | — | Publitas flyer spreads |</p>\n<p>| <strong>Norma</strong> | Weekly discounts | ✅ | Coupons |</p>\n<p>| <strong>PENNY</strong> | — | — | eBon PDF receipts &amp; spend tracking |</p>"
+			id: "architecture-overview",
+			title: "🏗️ Architecture Overview",
+			html: "<p>Unified Home Assistant Supermarket Hub &amp; Simulated Digital Blätterkatalog for REWE, EDEKA/Netto, Lidl (+ Lidl Plus), ALDI Nord/Süd, Norma, and PENNY. (<code>v2.0.0-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-grocery-deals</code></li>\n<li><strong>HA Domain:</strong> <code>grocery_hub</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 6 option(s)</li>\n</ul>"
 		},
 		{
-			id: "embedded-web-ui-grocery-hub-sidebar-panel",
-			title: "Embedded Web UI (`Grocery Hub` sidebar panel)",
-			html: "<ul>\n<li>**Start Page — Simulated Digital *Blätterkatalog***: Store-branded 2-page desktop spreads / single mobile pages, category chapter jump pills, authentic yellow/red price tags, UVP strikethrough, <code>-XX%</code> badges, base prices, swipe/keyboard <code>←/→</code> navigation, and automatic fallback to the SSRF-safe <code>/api/grocery_hub/image</code> proxy.</li>\n<li><strong>Grid &amp; Compare</strong>: Instant search, discount/price/store sorting, bonus-only filter, and Watchlist cross-store best-price comparison.</li>\n<li><strong>1-Click Shopping List</strong>: Add any offer directly to a Home Assistant <code>todo.*</code> shopping list.</li>\n<li><strong>Loyalty &amp; Coupons</strong>: Full-brightness cashier-ready QR codes, Lidl Plus coupon activation, and PENNY eBon receipts.</li>\n</ul>"
+			id: "prerequisites",
+			title: "📋 Prerequisites",
+			html: "<ul>\n<li>Home Assistant <code>2025.1.0+</code></li>\n<li>HACS / Home Assistant Marketplace (recommended) or manual copy</li>\n</ul>"
+		},
+		{
+			id: "quickstart",
+			title: "🚀 Quickstart",
+			html: "<p>1. Install via <strong>Home Assistant Marketplace (fka HACS)</strong> or copy <code>custom_components/grocery_hub</code> into your HA <code>/config/custom_components/</code>.</p>\n<p>2. Restart Home Assistant.</p>\n<p>3. Go to <strong>Settings → Devices &amp; Services → Add Integration</strong> and select <strong>Grocery Hub</strong>.</p>"
+		},
+		{
+			id: "configuration",
+			title: "⚙️ Configuration",
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>product_filters</code> | <code>config:hub, options:init</code> | <code>string/auto</code> | Watchlist keywords (comma-separated) |</p>\n<p>| <code>update_interval</code> | <code>config:hub, options:init</code> | <code>string/auto</code> | Update interval (hours) |</p>\n<p>| <code>show_in_sidebar</code> | <code>config:hub, options:init</code> | <code>string/auto</code> | Show Grocery Hub in sidebar |</p>\n<p>| <code>auto_detect_providers</code> | <code>config:hub, options:init</code> | <code>string/auto</code> | Auto-include all connected stores |</p>\n<p>| <code>default_todo_entity</code> | <code>config:hub, options:init</code> | <code>string/auto</code> | Default Shopping List (todo.*) |</p>\n<p>| <code>zip_code</code> | <code>config:rewe</code> | <code>string/auto</code> | ZIP Code |</p>\n<p>| <code>market_id</code> | <code>config:rewe, config:edeka, config:norma</code> | <code>string/auto</code> | Market ID (optional) |</p>\n<p>| <code>card_number</code> | <code>config:rewe, config:edeka, config:lidl, config:norma, options:init</code> | <code>string/auto</code> | Loyalty / Bonus Card Number (optional) |</p>\n<p>| <code>is_netto</code> | <code>config:edeka</code> | <code>string/auto</code> | Netto Marken-Discount market |</p>\n<p>| <code>country</code> | <code>config:lidl</code> | <code>string/auto</code> | Country code (e.g. DE, AT, CH) |</p>\n<p>| <code>store_key</code> | <code>config:lidl</code> | <code>string/auto</code> | Store Key |</p>\n<p>| <code>refresh_token</code> | <code>config:lidl</code> | <code>string/auto</code> | Lidl Plus Refresh Token (optional) |</p>\n<p>| <code>region</code> | <code>config:aldi</code> | <code>string/auto</code> | ALDI Region (sued / nord) |</p>\n<p>| <code>rewe_id</code> | <code>config:penny</code> | <code>string/auto</code> | REWE/PENNY Account ID (optional) |</p>\n<p>| <code>sync_receipts_to_finance_hub</code> | <code>options:init</code> | <code>option</code> | Auto-sync receipts to Finance Hub |</p>\n<p>| <code>default_view_mode</code> | <code>options:init</code> | <code>option</code> | Default catalog view (flipbook / grid) |</p>\n<p>| <code>offers_per_page</code> | <code>options:init</code> | <code>option</code> | Offers per flyer page (4–12) |</p>\n<p>| <code>legacy_cleanup_mode</code> | <code>options:init</code> | <code>option</code> | Legacy entry cleanup (remove / disable / keep) |</p>\n<p>| <code>remove_legacy_marketplace_repos</code> | <code>options:init</code> | <code>option</code> | Auto-remove legacy repos from HA Marketplace |</p>\n<p>| <code>auto_activate_coupons</code> | <code>options:init</code> | <code>option</code> | Auto-activate Lidl Plus coupons |</p>"
+		},
+		{
+			id: "services-endpoints",
+			title: "🔌 Services & Endpoints",
+			html: "<p><strong>Home Assistant Services:</strong> <code>grocery_hub.activate_coupon</code>, <code>grocery_hub.refresh_all</code></p>"
+		},
+		{
+			id: "automatic-faserf-ecosystem-connectors",
+			title: "🔗 Automatic FaserF Ecosystem Connectors",
+			html: "<p>| Connector | Protocol | Integration |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Supervisor / Core</strong> | <code>native</code> | Standardized <code>faserf-ha-templates</code> / <code>faserf-addon-sdk</code> lifecycle &amp; repairs |</p>"
+		},
+		{
+			id: "troubleshooting",
+			title: "🛠️ Troubleshooting",
+			html: "<ul>\n<li><code>cannot_connect</code>: Failed to connect. Please check host, network, or service availability.</li>\n<li><code>invalid_auth</code>: Invalid authentication credentials.</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n<li><code>unknown</code>: Unexpected error occurred.</li>\n</ul>"
 		},
 		{
 			id: "installation",
@@ -617,7 +642,7 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			html: "<p>Distributed under the [MIT License](LICENSE).</p>"
 		}
 	],
-	readmeConfigSectionId: "overview",
+	readmeConfigSectionId: "configuration",
 	panelConfig: {
 		showInSidebar: !0,
 		startTab: "overview",

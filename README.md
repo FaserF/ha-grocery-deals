@@ -44,7 +44,7 @@ Unified Home Assistant Supermarket Hub & Simulated Digital Blätterkatalog for R
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-grocery-deals`
 - **HA Domain:** `grocery_hub` (`cloud_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Detected CLI Flags:** 6 option(s)
 
 ## 📋 Prerequisites
 
