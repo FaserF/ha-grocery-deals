@@ -139,6 +139,7 @@ class GitHubReleaseCache:
         self,
         cache_path: str | Path | None = None,
         *,
+        lazy: bool = False,
         latest_version: str | None = None,
         release_url: str | None = None,
         release_notes: str | None = None,
@@ -147,7 +148,7 @@ class GitHubReleaseCache:
         fetched_at: float = 0.0,
         rate_limited_until: float = 0.0,
     ) -> None:
-        self.store = UpdateCacheStore(cache_path)
+        self.store = UpdateCacheStore(cache_path, lazy=lazy)
         self.latest_version = latest_version
         self.release_url = release_url
         self.release_notes = release_notes
