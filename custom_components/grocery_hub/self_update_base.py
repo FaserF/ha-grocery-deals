@@ -158,10 +158,13 @@ class FaserFIntegrationSelfUpdateEntity(UpdateEntity):
         *,
         owner_repo: str | None = None,
         component_dir: Path | None = None,
+        manifest: dict[str, Any] | None = None,
     ) -> None:
         self.hass = hass
         self._entry = entry
-        self._manifest = load_component_manifest(component_dir)
+        self._manifest = (
+            manifest if manifest is not None else load_component_manifest(component_dir)
+        )
         self._domain = str(
             self._manifest.get("domain") or getattr(entry, "domain", "integration")
         )
@@ -175,7 +178,7 @@ class FaserFIntegrationSelfUpdateEntity(UpdateEntity):
         self._attr_unique_id = f"{self._domain}_self_update"
         self._attr_name = f"{self._manifest.get('name') or self._domain} Update"
         cache_path = hass.config.path(".faserf_update", f"{self._domain}-cache.json")
-        self._cache = GitHubReleaseCache(cache_path)
+        self._cache = GitHubReleaseCache(cache_path, lazy=True)
         self._unsub_interval: Any = None
         self._unsub_start: Any = None
 
@@ -204,11 +207,19 @@ class FaserFIntegrationSelfUpdateEntity(UpdateEntity):
 
     async def async_added_to_hass(self) -> None:
         if async_track_time_interval is not None:
-            self._unsub_interval = async_track_time_interval(
-                self.hass,
-                self._async_refresh_callback,
-                DEFAULT_CHECK_INTERVAL,
-            )
+            try:
+                self._unsub_interval = async_track_time_interval(
+                    self.hass,
+                    self._async_refresh_callback,
+                    DEFAULT_CHECK_INTERVAL,
+                    cancel_on_shutdown=True,
+                )
+            except TypeError:
+                self._unsub_interval = async_track_time_interval(
+                    self.hass,
+                    self._async_refresh_callback,
+                    DEFAULT_CHECK_INTERVAL,
+                )
         if getattr(self.hass, "is_running", False):
             await self.async_update()
         elif hasattr(self.hass, "bus"):
@@ -300,7 +311,13 @@ async def async_setup_self_update(
     component_dir: Path | None = None,
 ) -> bool:
     """Add the native self-update entity at most once per integration domain."""
-    manifest = load_component_manifest(component_dir)
+    if hasattr(hass, "async_add_executor_job"):
+        import inspect
+
+        maybe = hass.async_add_executor_job(load_component_manifest, component_dir)
+        manifest = await maybe if inspect.isawaitable(maybe) else maybe
+    else:
+        manifest = load_component_manifest(component_dir)
     domain = str(manifest.get("domain") or getattr(entry, "domain", "integration"))
     flag_key = f"{domain}_self_update_added"
     if hass.data.get(flag_key):
@@ -311,6 +328,7 @@ async def async_setup_self_update(
         entry,
         owner_repo=owner_repo,
         component_dir=component_dir,
+        manifest=manifest,
     )
     async_add_entities([entity])
     return True
