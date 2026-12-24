@@ -67,28 +67,13 @@ class RepoCacheEntry:
 class UpdateCacheStore:
     """Thread-safe JSON file cache written atomically via temp file + os.replace."""
 
-    def __init__(
-        self, cache_path: str | Path | None = None, *, lazy: bool = False
-    ) -> None:
+    def __init__(self, cache_path: str | Path | None = None) -> None:
         self.cache_path = Path(cache_path) if cache_path is not None else None
         self._lock = threading.Lock()
         self._repos: dict[str, RepoCacheEntry] = {}
-        self._loaded = False
-        if not lazy:
-            self.load()
-
-    def load(self) -> None:
-        """Load persisted cache entries from disk once (thread-safe, idempotent)."""
-        with self._lock:
-            self._load_locked()
+        self._load()
 
     def _load(self) -> None:
-        self.load()
-
-    def _load_locked(self) -> None:
-        if self._loaded:
-            return
-        self._loaded = True
         if self.cache_path is None or not self.cache_path.is_file():
             return
         try:
@@ -128,7 +113,6 @@ class UpdateCacheStore:
 
     def get(self, repo: str) -> RepoCacheEntry:
         with self._lock:
-            self._load_locked()
             entry = self._repos.get(repo)
             if entry is None:
                 return RepoCacheEntry()
@@ -136,13 +120,11 @@ class UpdateCacheStore:
 
     def set(self, repo: str, entry: RepoCacheEntry) -> None:
         with self._lock:
-            self._load_locked()
             self._repos[repo] = RepoCacheEntry.from_dict(entry.to_dict())
             self._save_locked()
 
     def clear(self, repo: str | None = None) -> None:
         with self._lock:
-            self._load_locked()
             if repo is None:
                 self._repos.clear()
             else:
