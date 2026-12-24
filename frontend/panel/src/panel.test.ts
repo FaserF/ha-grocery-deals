@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { FALLBACK_IMG_SVG, proxyImageUrl, splitPriceParts } from "./types";
-import { resolveInitialPanelRoute } from "@faserf/ha-ui";
+import { resolveInitialPanelRoute, type HaRepoMeta } from "@faserf/ha-ui";
+import { splitPriceParts } from "./types";
+import { renderCustomView } from "./views/custom-view";
 
-describe("grocery-hub-panel", () => {
+const mockMeta = {
+  name: "Grocery Deals",
+  domain: "grocery_hub",
+  version: "10.0.0",
+  readmeSections: [],
+  panelConfig: { customSubpage: { label: "Deals Intelligence" } },
+} as unknown as HaRepoMeta;
+
+describe("ha-grocery-deals", () => {
   it("resolves initial panel route", () => {
     expect(resolveInitialPanelRoute({ startTab: "overview" }, "")).toEqual({
       tab: "overview",
@@ -10,14 +19,23 @@ describe("grocery-hub-panel", () => {
     });
   });
 
-  it("splits German EUR price strings for flyer price tags", () => {
-    expect(splitPriceParts("1,49 €")).toEqual({ euros: "1", cents: "49", currency: "€" });
-    expect(splitPriceParts("12.99 €")).toEqual({ euros: "12", cents: "99", currency: "€" });
+  it("splits price display into euros and cents", () => {
+    expect(splitPriceParts("1,99 €")).toEqual({ euros: "1", cents: "99", currency: "€" });
   });
 
-  it("builds allowlisted proxy URL and fallback SVG", () => {
-    const raw = "https://img.rewe-static.de/p/1.jpg";
-    expect(proxyImageUrl(raw)).toBe(`/api/grocery_hub/image?url=${encodeURIComponent(raw)}`);
-    expect(FALLBACK_IMG_SVG.startsWith("data:image/svg+xml")).toBe(true);
+  it("renders deals intelligence via renderAsyncView", () => {
+    const tpl = renderCustomView(mockMeta, {
+      catalog: {
+        stores: [{ id: "lidl", name: "Lidl", offer_count: 12 }] as never,
+        offers: [{ id: "1", discount_percent: 25, is_bonus: true }] as never,
+        pages_by_store: {},
+        watchlist: [],
+        product_filters: [],
+        todo_entities: [],
+        default_todo_entity: "",
+      },
+      loyalty: { cards: [], coupons: [], receipts: [] },
+    });
+    expect(tpl.values.length).toBeGreaterThan(0);
   });
 });

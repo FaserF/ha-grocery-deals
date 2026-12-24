@@ -45,10 +45,10 @@ export function renderGridAndCompareView(
       ${watchlist.length
         ? html`
             <div class="gh-card">
-              <div style="font-weight:800;font-size:0.86rem;margin-bottom:8px;">
+              <div class="gh-watchlist-head">
                 ★ Watchlist Price Comparison
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <div class="gh-watchlist-row">
                 ${watchlist.map(
                   (w) => html`
                     <button

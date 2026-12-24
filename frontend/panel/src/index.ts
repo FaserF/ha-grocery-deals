@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import repoMeta from "virtual:ha-repo-meta";
-import { HaPanelBase, type HaRepoMeta } from "@faserf/ha-ui";
+import { HaPanelBase, type HaRepoMeta, haChartStyles, haFintechStyles } from "@faserf/ha-ui";
 import { groceryHubStyles } from "./catalog-styles";
 import type {
   CatalogOffer,
@@ -11,12 +11,13 @@ import type {
   LoyaltyPayload,
 } from "./types";
 import { renderCatalogView, renderOfferModal } from "./views/catalog-view";
+import { renderCustomView } from "./views/custom-view";
 import type { GridFilterState } from "./views/grid-view";
 import { renderLoyaltyView, renderQrModal } from "./views/loyalty-view";
 
 @customElement("grocery-hub-panel")
 export class GroceryHubPanel extends HaPanelBase {
-  static styles = [...HaPanelBase.baseStyles, groceryHubStyles];
+  static styles = [...HaPanelBase.baseStyles, haFintechStyles, haChartStyles, groceryHubStyles];
 
   @state() private _catalog: CatalogPayload | null = null;
   @state() private _loyalty: LoyaltyPayload | null = null;
@@ -222,6 +223,12 @@ export class GroceryHubPanel extends HaPanelBase {
 
   protected renderCustomSection() {
     return html`
+      ${renderCustomView(repoMeta, {
+        catalog: this._catalog,
+        loyalty: this._loyalty,
+        loading: this._loading,
+        onRefresh: () => void this._refreshAll(),
+      })}
       ${renderLoyaltyView(
         this._loyalty,
         (card) => {

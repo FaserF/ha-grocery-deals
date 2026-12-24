@@ -79,7 +79,7 @@ export function renderCatalogView(props: CatalogViewProps): TemplateResult {
             ⊞ Grid & Compare
           </button>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div class="gh-toolbar-actions">
           ${activeMeta?.prospekt_url
             ? html`
                 <a

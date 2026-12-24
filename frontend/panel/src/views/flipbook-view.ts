@@ -131,7 +131,7 @@ export function renderFlipbookView(
         label: multiStore ? `${pm?.name || p.store} · ${p.category}` : p.category,
         firstIdx: idx,
         store: p.store,
-        color: pm?.primary || "#cc071e",
+        color: pm?.primary || "var(--accent)",
       });
     }
   });

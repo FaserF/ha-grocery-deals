@@ -1,0 +1,6 @@
+{
+  "services": {
+    "refresh_all": "mdi:refresh",
+    "activate_coupon": "mdi:ticket-percent"
+  }
+}
