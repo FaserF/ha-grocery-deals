@@ -42,6 +42,7 @@ class LoyaltyCardQrImage(
     _attr_icon = "mdi:qrcode-scan"
     _attr_has_entity_name = True
     _attr_name = "Loyalty Card QR Code"
+    _unrecorded_attributes = frozenset({"loyalty_id"})
 
     def __init__(
         self, hass: HomeAssistant, coordinator: BaseGroceryProviderCoordinator
@@ -79,7 +80,6 @@ class LoyaltyCardQrImage(
         """Return loyalty metadata attributes."""
         return {
             "provider": self.coordinator.provider_key,
-            "loyalty_id": self.loyalty_id,
             ATTR_ATTRIBUTION: ATTRIBUTION,
         }
 

@@ -27,6 +27,7 @@ from .frontend import async_setup_frontend
 from .hub_coordinator import GroceryHubCoordinator
 from .image_proxy import GroceryImageProxyView
 from .migration import async_migrate_legacy_entries
+from .pii_migration import async_sanitize_entry_and_registry
 from .providers.aldi import AldiProviderCoordinator
 from .providers.edeka import EdekaProviderCoordinator
 from .providers.lidl import LidlProviderCoordinator
@@ -100,6 +101,7 @@ async def async_setup_entry(
     domain_data = hass.data.setdefault(DOMAIN, {})
     domain_data.setdefault("providers", {})
     provider_type = str(entry.data.get(CONF_PROVIDER_TYPE, PROVIDER_HUB))
+    await async_sanitize_entry_and_registry(hass, entry, "Grocery Hub")
 
     if provider_type == PROVIDER_HUB:
         hub = GroceryHubCoordinator(hass, entry)

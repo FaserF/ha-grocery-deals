@@ -92,16 +92,9 @@ def _build_provider_schema(
 
 
 def _build_provider_title(provider_type: str, data: dict[str, Any]) -> str:
-    """Build a friendly config entry title for a supermarket provider."""
-    label = STORE_THEMES.get(provider_type, {}).get("name", provider_type.upper())
-    suffix = (
-        data.get(CONF_MARKET_ID)
-        or data.get("store_key")
-        or data.get(CONF_ZIP_CODE)
-        or data.get("region")
-        or "Default"
-    )
-    return f"{label} ({suffix})"
+    """Build a friendly config entry title for a supermarket provider without ZIP/address PII."""
+    del data
+    return str(STORE_THEMES.get(provider_type, {}).get("name", provider_type.upper()))
 
 
 def _build_hub_schema(opts: dict[str, Any] | None = None) -> vol.Schema:
