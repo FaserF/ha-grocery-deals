@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
 
 from .const import (
@@ -124,5 +125,9 @@ async def async_migrate_legacy_entries(
             )
             if mode == "remove":
                 await hass.config_entries.async_remove(entry.entry_id)
+            elif mode == "disable":
+                await hass.config_entries.async_set_disabled_by(
+                    entry.entry_id, ConfigEntryDisabler.USER
+                )
             migrated += 1
     return migrated

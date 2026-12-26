@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import io
 import logging
-import os
 import random
 import zipfile
 from datetime import datetime, timedelta
@@ -142,35 +141,30 @@ class ReweProviderCoordinator(BaseGroceryProviderCoordinator):
         self._cookies: dict[str, str] = {}
         self._backoff_until: datetime | None = None
         self._consecutive_failures = 0
-        if os.path.exists(self._cert_path) and os.path.exists(self._key_path):
-            self._client = ReweAPIClient(self._cert_path, self._key_path)
+
+    def _find_existing_certs(self) -> tuple[str, str] | None:
+        """Check configured and legacy REWE mTLS cert paths (executor-safe)."""
+        if Path(self._cert_path).is_file() and Path(self._key_path).is_file():
+            return self._cert_path, self._key_path
+        legacy_dir = (
+            Path(__file__).resolve().parent.parent.parent.parent / "rewe" / "certs"
+        )
+        legacy_cert = legacy_dir / "client.pem"
+        legacy_key = legacy_dir / "client.key"
+        if legacy_cert.is_file() and legacy_key.is_file():
+            return str(legacy_cert), str(legacy_key)
+        return None
 
     async def _async_ensure_certs(self, *, force_refresh: bool = False) -> bool:
         """Locate existing REWE mTLS certs or auto-bootstrap them from latest release."""
-        if (
-            not force_refresh
-            and os.path.exists(self._cert_path)
-            and os.path.exists(self._key_path)
-        ):
-            if self._client is None:
-                self._client = ReweAPIClient(
-                    self._cert_path, self._key_path, cookies=self._cookies
-                )
-            return True
-
-        # Reuse legacy custom_components/rewe/certs if present on host (when not refreshing)
         if not force_refresh:
-            legacy_dir = (
-                Path(__file__).resolve().parent.parent.parent.parent / "rewe" / "certs"
-            )
-            if (legacy_dir / "client.pem").exists() and (
-                legacy_dir / "client.key"
-            ).exists():
-                self._cert_path = str(legacy_dir / "client.pem")
-                self._key_path = str(legacy_dir / "client.key")
-                self._client = ReweAPIClient(
-                    self._cert_path, self._key_path, cookies=self._cookies
-                )
+            found = await self.hass.async_add_executor_job(self._find_existing_certs)
+            if found is not None:
+                self._cert_path, self._key_path = found
+                if self._client is None:
+                    self._client = ReweAPIClient(
+                        self._cert_path, self._key_path, cookies=self._cookies
+                    )
                 return True
 
         payload: bytes | None = None
