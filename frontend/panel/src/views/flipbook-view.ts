@@ -44,8 +44,15 @@ export function renderOfferTile(
       class="gh-tile"
       style=${style}
       @click=${() => cb.onSelectOffer(offer)}
+      @keydown=${(e: KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          cb.onSelectOffer(offer);
+        }
+      }}
       role="button"
       tabindex="0"
+      aria-label=${`${offer.title}, ${offer.price_display}`}
     >
       ${offer.discount_badge
         ? html`<span class="gh-badge">${offer.discount_badge}</span>`
@@ -79,15 +86,20 @@ export function renderOfferTile(
         </div>
         <div class="gh-quick-actions" @click=${(e: Event) => e.stopPropagation()}>
           <button
+            type="button"
             class="gh-icon-btn ${isWatched ? "watched" : ""}"
             title="Watchlist"
+            aria-label=${isWatched ? `Remove ${offer.title} from watchlist` : `Add ${offer.title} to watchlist`}
+            aria-pressed=${isWatched ? "true" : "false"}
             @click=${() => cb.onToggleWatch(offer)}
           >
             ${isWatched ? "★" : "☆"}
           </button>
           <button
+            type="button"
             class="gh-icon-btn"
             title="Add to Shopping List"
+            aria-label=${`Add ${offer.title} to shopping list`}
             @click=${() => cb.onAddToTodo(offer)}
           >
             +
@@ -142,15 +154,22 @@ export function renderFlipbookView(
     <div class="gh-flyer-shell">
       <div class="gh-chapters">
         ${chapters.map(
-          (ch) => html`
-            <button
-              class="gh-chapter ${activePage.store === ch.store && activePage.category === ch.label.replace(/^.*·\s*/, "") ? "active" : ""}"
-              style=${activePage.store === ch.store ? `--gh-store-primary:${activePageMeta?.primary || ch.color};` : ""}
-              @click=${() => cb.onPageChange(ch.firstIdx)}
-            >
-              ${ch.label}
-            </button>
-          `,
+          (ch) => {
+            const isActive =
+              activePage.store === ch.store &&
+              activePage.category === ch.label.replace(/^.*·\s*/, "");
+            return html`
+              <button
+                type="button"
+                aria-pressed=${isActive ? "true" : "false"}
+                class="gh-chapter ${isActive ? "active" : ""}"
+                style=${activePage.store === ch.store ? `--gh-store-primary:${activePageMeta?.primary || ch.color};` : ""}
+                @click=${() => cb.onPageChange(ch.firstIdx)}
+              >
+                ${ch.label}
+              </button>
+            `;
+          },
         )}
       </div>
 
@@ -196,6 +215,7 @@ export function renderFlipbookView(
         <input
           class="gh-scrubber"
           type="range"
+          aria-label="Flyer page selector"
           min="0"
           max=${Math.max(0, pages.length - 1)}
           .value=${String(safeIdx)}

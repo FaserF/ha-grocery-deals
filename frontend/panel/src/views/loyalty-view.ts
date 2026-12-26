@@ -21,7 +21,19 @@ export function renderLoyaltyView(
               <div class="gh-grid">
                 ${payload.cards.map(
                   (card) => html`
-                    <div class="gh-qr-card" @click=${() => onEnlargeCard(card)}>
+                    <div
+                      class="gh-qr-card"
+                      role="button"
+                      tabindex="0"
+                      aria-label=${`Enlarge ${card.store_name} loyalty card QR code`}
+                      @click=${() => onEnlargeCard(card)}
+                      @keydown=${(e: KeyboardEvent) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onEnlargeCard(card);
+                        }
+                      }}
+                    >
                       <div class="gh-qr-store">${card.store_name}</div>
                       ${card.image_url
                         ? html`<img src=${card.image_url} alt=${card.store_name} />`
@@ -99,13 +111,19 @@ export function renderQrModal(card: LoyaltyCard | null, onClose: () => void): Te
   if (!card) return nothing;
   return html`
     <div class="gh-modal-backdrop" @click=${onClose}>
-      <div class="gh-modal gh-modal-qr" @click=${(e: Event) => e.stopPropagation()}>
+      <div
+        class="gh-modal gh-modal-qr"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${`${card.store_name} loyalty card`}
+        @click=${(e: Event) => e.stopPropagation()}
+      >
         <h2 class="gh-modal-qr-title">${card.store_name}</h2>
         ${card.image_url
           ? html`<img src=${card.image_url} alt=${card.store_name} />`
           : nothing}
         <div class="gh-modal-qr-num">${card.card_number}</div>
-        <button class="gh-nav-btn gh-modal-close" @click=${onClose}>Close</button>
+        <button type="button" class="gh-nav-btn gh-modal-close" @click=${onClose}>Close</button>
       </div>
     </div>
   `;

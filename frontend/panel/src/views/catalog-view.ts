@@ -98,8 +98,10 @@ export function renderCatalogView(props: CatalogViewProps): TemplateResult {
         </div>
       </div>
 
-      <div class="gh-store-strip">
+      <div class="gh-store-strip" role="group" aria-label="Filter by supermarket">
         <button
+          type="button"
+          aria-pressed=${selectedStore === "all" ? "true" : "false"}
           class="gh-pill ${selectedStore === "all" ? "active" : ""}"
           @click=${() => props.onSelectStore("all")}
         >
@@ -108,6 +110,8 @@ export function renderCatalogView(props: CatalogViewProps): TemplateResult {
         ${stores.map(
           (s) => html`
             <button
+              type="button"
+              aria-pressed=${selectedStore === s.id ? "true" : "false"}
               class="gh-pill ${selectedStore === s.id ? "active" : ""}"
               style="--gh-store-primary:${s.primary};"
               @click=${() => props.onSelectStore(s.id)}
@@ -155,42 +159,52 @@ export function renderOfferModal(
 
   return html`
     <div class="gh-modal-backdrop" @click=${onClose}>
-      <div class="gh-modal" @click=${(e: Event) => e.stopPropagation()}>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div
+        class="gh-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label=${offer.title}
+        @click=${(e: Event) => e.stopPropagation()}
+      >
+        <div class="gh-modal-head">
           <div>
-            <div style="font-size:0.76rem;font-weight:800;opacity:0.75;">
+            <div class="gh-modal-meta">
               ${offer.store_name} · ${offer.category}
             </div>
-            <h3 style="margin:2px 0 6px;">${offer.title}</h3>
+            <h3 class="gh-modal-title">${offer.title}</h3>
           </div>
-          <button class="gh-icon-btn" @click=${onClose}>✕</button>
+          <button
+            type="button"
+            class="gh-icon-btn"
+            aria-label="Close offer details"
+            @click=${onClose}
+          >✕</button>
         </div>
-        <div style="text-align:center;background:#fff;border-radius:10px;padding:10px;margin:8px 0;">
+        <div class="gh-modal-img-wrap">
           <img
             src=${offer.image_url || FALLBACK_IMG_SVG}
             alt=${offer.title}
-            style="max-height:170px;object-fit:contain;"
             referrerpolicy="no-referrer"
             @error=${(e: Event) => handleOfferImageError(e, offer.image_url)}
           />
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0;">
+        <div class="gh-modal-price-row">
           <div>
-            <span style="font-size:1.5rem;font-weight:900;">${offer.price_display}</span>
+            <span class="gh-modal-price">${offer.price_display}</span>
             ${offer.old_price_display
               ? html`<span class="gh-old-price" style="margin-left:8px;">${offer.old_price_display}</span>`
               : nothing}
             ${offer.discount_badge
-              ? html`<span style="margin-left:8px;background:#dc2626;color:#fff;padding:2px 6px;border-radius:6px;font-size:0.75rem;font-weight:800;">${offer.discount_badge}</span>`
+              ? html`<span class="gh-discount-badge">${offer.discount_badge}</span>`
               : nothing}
           </div>
-          <div style="font-size:0.76rem;opacity:0.75;">${offer.base_price}</div>
+          <div class="gh-modal-base-price">${offer.base_price}</div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-          <button class="gh-pill active" @click=${() => onAddToTodo(offer, targetTodo)}>
+        <div class="gh-modal-actions">
+          <button type="button" class="gh-pill active" @click=${() => onAddToTodo(offer, targetTodo)}>
             + Add to Shopping List
           </button>
-          <button class="gh-pill" @click=${() => onToggleWatch(offer)}>
+          <button type="button" class="gh-pill" @click=${() => onToggleWatch(offer)}>
             ★ Toggle Watchlist
           </button>
           ${offer.prospekt_url
@@ -203,13 +217,13 @@ export function renderOfferModal(
         </div>
         ${similar.length
           ? html`
-              <div style="margin-top:14px;border-top:1px solid rgba(128,128,128,0.25);padding-top:10px;">
-                <div style="font-size:0.78rem;font-weight:800;margin-bottom:6px;">
+              <div class="gh-modal-similar">
+                <div class="gh-modal-similar-head">
                   Similar Deals at Other Stores
                 </div>
                 ${similar.map(
                   (s) => html`
-                    <div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:3px 0;">
+                    <div class="gh-modal-similar-row">
                       <span>${s.store_name}: ${s.title}</span>
                       <b>${s.price_display}</b>
                     </div>

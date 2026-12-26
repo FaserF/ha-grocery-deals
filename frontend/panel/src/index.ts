@@ -38,13 +38,29 @@ export class GroceryHubPanel extends HaPanelBase {
 
   private _loadedOnce = false;
   private _appliedDefaultMode = false;
+  private _hubToastTimer: number | null = null;
   private _resizeHandler = () => {
     this._twoUp = window.innerWidth >= 960;
   };
+  private _activePageCount(): number {
+    const byStore = this._catalog?.pages_by_store;
+    if (!byStore) return 0;
+    if (this._selectedStore === "all") {
+      return Object.values(byStore).reduce((sum, list) => sum + list.length, 0);
+    }
+    return (byStore[this._selectedStore] || []).length;
+  }
   private _keyHandler = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      if (this._activeOffer) this._activeOffer = null;
+      if (this._enlargedCard) this._enlargedCard = null;
+      return;
+    }
     if (this._mode !== "flipbook" || this._activeOffer || this._enlargedCard) return;
-    if (e.key === "ArrowRight") this._pageIndex += this._twoUp ? 2 : 1;
-    if (e.key === "ArrowLeft") this._pageIndex = Math.max(0, this._pageIndex - (this._twoUp ? 2 : 1));
+    const maxIdx = Math.max(0, this._activePageCount() - 1);
+    const step = this._twoUp ? 2 : 1;
+    if (e.key === "ArrowRight") this._pageIndex = Math.min(maxIdx, this._pageIndex + step);
+    if (e.key === "ArrowLeft") this._pageIndex = Math.max(0, this._pageIndex - step);
   };
 
   connectedCallback(): void {
@@ -56,6 +72,10 @@ export class GroceryHubPanel extends HaPanelBase {
   disconnectedCallback(): void {
     window.removeEventListener("resize", this._resizeHandler);
     window.removeEventListener("keydown", this._keyHandler);
+    if (this._hubToastTimer !== null) {
+      window.clearTimeout(this._hubToastTimer);
+      this._hubToastTimer = null;
+    }
     super.disconnectedCallback();
   }
 
@@ -73,8 +93,10 @@ export class GroceryHubPanel extends HaPanelBase {
 
   private _showToast(msg: string): void {
     this._hubToast = msg;
-    window.setTimeout(() => {
+    if (this._hubToastTimer !== null) window.clearTimeout(this._hubToastTimer);
+    this._hubToastTimer = window.setTimeout(() => {
       if (this._hubToast === msg) this._hubToast = "";
+      this._hubToastTimer = null;
     }, 2600);
   }
 
@@ -217,7 +239,7 @@ export class GroceryHubPanel extends HaPanelBase {
         (o, todo) => void this._addToTodo(o, todo),
         (o) => void this._toggleWatch(o),
       )}
-      ${this._hubToast ? html`<div class="gh-toast">${this._hubToast}</div>` : nothing}
+      ${this._hubToast ? html`<div class="gh-toast" role="status" aria-live="polite">${this._hubToast}</div>` : nothing}
     `;
   }
 
@@ -240,7 +262,7 @@ export class GroceryHubPanel extends HaPanelBase {
       ${renderQrModal(this._enlargedCard, () => {
         this._enlargedCard = null;
       })}
-      ${this._hubToast ? html`<div class="gh-toast">${this._hubToast}</div>` : nothing}
+      ${this._hubToast ? html`<div class="gh-toast" role="status" aria-live="polite">${this._hubToast}</div>` : nothing}
     `;
   }
 }

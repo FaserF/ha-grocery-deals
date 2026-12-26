@@ -346,6 +346,55 @@ export const groceryHubStyles = css`
   .gh-modal-qr-title { margin: 0 0 8px; }
   .gh-modal-qr-num { font-family: var(--font-mono, monospace); font-size: 1.1rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
   .gh-modal-close { margin-top: 14px; }
+  .gh-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .gh-modal-meta { font-size: 0.76rem; font-weight: 800; color: var(--muted); }
+  .gh-modal-title { margin: 2px 0 6px; }
+  .gh-modal-img-wrap {
+    text-align: center;
+    background: var(--surface-2, var(--surface));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md, 10px);
+    padding: 10px;
+    margin: 8px 0;
+  }
+  .gh-modal-img-wrap img { max-height: 170px; object-fit: contain; }
+  .gh-modal-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0;
+    gap: 8px;
+  }
+  .gh-modal-price { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .gh-modal-base-price { font-size: 0.76rem; color: var(--muted); }
+  .gh-discount-badge {
+    margin-left: 8px;
+    background: var(--err, #b91c1c);
+    color: var(--err-ink, #ffffff);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .gh-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .gh-modal-similar {
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .gh-modal-similar-head { font-size: 0.78rem; font-weight: 800; margin-bottom: 6px; }
+  .gh-modal-similar-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    padding: 3px 0;
+    gap: 8px;
+  }
   .gh-empty { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 0.9rem; }
   .gh-toast {
     position: fixed;
@@ -359,6 +408,32 @@ export const groceryHubStyles = css`
     font-size: 0.82rem;
     font-weight: 700;
     z-index: 10000;
+  }
+  :is(
+    .gh-pill,
+    .gh-seg button,
+    .gh-ext-btn,
+    .gh-chapter,
+    .gh-tile,
+    .gh-icon-btn,
+    .gh-nav-btn,
+    .gh-qr-card,
+    .gh-input,
+    .gh-scrubber
+  ):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gh-pill,
+    .gh-tile,
+    .gh-spread {
+      transition: none !important;
+    }
+    .gh-pill:hover,
+    .gh-tile:hover {
+      transform: none !important;
+    }
   }
   svg text { fill: currentColor !important; }
   :host {
