@@ -16,11 +16,11 @@ install:
 	pre-commit install
 
 test:
-	pytest --cov=custom_components.openwrt --cov-report=term-missing
+	pytest --cov=custom_components.grocery_hub --cov-report=term-missing
 
 lint:
 	ruff check .
-	mypy custom_components/openwrt
+	mypy custom_components/grocery_hub
 
 format:
 	ruff format .
