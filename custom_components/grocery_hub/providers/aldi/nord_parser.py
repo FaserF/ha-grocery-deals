@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any
+
+_LOGGER = logging.getLogger(__name__)
 
 # Flyer badges, Haltungsform seal OCR fragments, and unit/promo words that are not brands
 _NON_BRAND_PHRASES: tuple[str, ...] = (
@@ -230,8 +233,13 @@ def extract_nord_prices(window_text: str) -> tuple[str, str | None]:
                 first_price
             ):
                 original_price = second_price
-        except ValueError:
-            pass
+        except ValueError as exc:
+            _LOGGER.debug(
+                "Failed to compare ALDI Nord prices %r/%r: %s",
+                first_price,
+                second_price,
+                exc,
+            )
 
     return first_price, original_price
 

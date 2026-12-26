@@ -6,11 +6,14 @@ from __future__ import annotations
 import asyncio
 import importlib
 import ipaddress
+import logging
 import os
 import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
+
+_LOGGER = logging.getLogger(__name__)
 
 try:
     from homeassistant.helpers import selector as _ha_selector
@@ -238,7 +241,8 @@ async def async_get_lan_gateways(hass: Any) -> list[str]:
                 iface = ipaddress.IPv4Interface(
                     f"{ipv4['address']}/{ipv4['network_prefix']}"
                 )
-            except (KeyError, ValueError):
+            except (KeyError, ValueError) as exc:
+                _LOGGER.debug("Skipping malformed IPv4 adapter entry: %s", exc)
                 continue
             net = iface.network
             if iface.is_loopback or iface.is_link_local or net.prefixlen > 30:

@@ -3,9 +3,12 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from pathlib import Path
 from typing import Any
+
+_LOGGER = logging.getLogger(__name__)
 
 _TWO_PART_TLDS = frozenset({"co.uk", "org.uk", "com.au", "co.jp", "co.nz", "com.br"})
 _TIMEDELTA_RE = re.compile(
@@ -200,7 +203,12 @@ def _extract_frequency(
                 continue
             try:
                 text = fpath.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
+            except OSError as exc:
+                _LOGGER.debug(
+                    "Skipping unreadable file %s while inferring frequency: %s",
+                    fpath,
+                    exc,
+                )
                 continue
             td_match = _TIMEDELTA_RE.search(text)
             if td_match:

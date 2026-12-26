@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import logging
+from contextlib import suppress
 from urllib.parse import urlparse
 
 from aiohttp import ClientTimeout, web
@@ -38,11 +39,9 @@ def is_allowed_image_url(raw_url: str) -> bool:
     if not host:
         return False
     # Reject raw IP literals (IPv4/IPv6/loopback/private/link-local)
-    try:
+    with suppress(ValueError):
         ipaddress.ip_address(host)
         return False
-    except ValueError:
-        pass
     return any(host == dom or host.endswith(f".{dom}") for dom in ALLOWED_IMAGE_HOSTS)
 
 

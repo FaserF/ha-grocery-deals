@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -369,11 +370,9 @@ class BaseOptionsFlow(ProgressFlowMixin, _OPTIONS_FLOW_BASE):  # type: ignore[va
 
     @property
     def _entry(self) -> Any:
-        try:
+        with suppress(AttributeError, ValueError):
             if self.config_entry is not None:
                 return self.config_entry
-        except (AttributeError, ValueError):
-            pass
         return getattr(self, "_legacy_config_entry", None)
 
     def get_option(self, key: str, default: Any = None) -> Any:
