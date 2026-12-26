@@ -22,6 +22,13 @@
           "show_in_sidebar": "Show Grocery Hub in sidebar",
           "auto_detect_providers": "Auto-include all connected stores",
           "default_todo_entity": "Default Shopping List (todo.*)"
+        },
+        "data_description": {
+          "product_filters": "Comma-separated product keywords to track across all supermarkets (e.g. Butter, Milch, Kaffee).",
+          "update_interval": "How often to refresh aggregated offers and insights (1–24 hours).",
+          "show_in_sidebar": "Add the Grocery Hub Flyer Catalog panel directly to the Home Assistant sidebar.",
+          "auto_detect_providers": "Automatically aggregate offers, coupons, and receipts from all configured store entries.",
+          "default_todo_entity": "Target todo.* entity used when adding offers to your shopping list from the panel."
         }
       },
       "rewe": {
@@ -30,6 +37,11 @@
           "zip_code": "ZIP Code",
           "market_id": "Market ID (optional)",
           "card_number": "Loyalty / Bonus Card Number (optional)"
+        },
+        "data_description": {
+          "zip_code": "German postal code used to find nearby REWE markets and weekly flyers.",
+          "market_id": "Specific REWE market ID (wwIdent); leave blank to auto-select from your ZIP code.",
+          "card_number": "Optional REWE Bonus / loyalty card number to display as a scannable QR code."
         }
       },
       "edeka": {
@@ -38,6 +50,11 @@
           "market_id": "Market ID",
           "is_netto": "Netto Marken-Discount market",
           "card_number": "PAYBACK / Loyalty Card Number (optional)"
+        },
+        "data_description": {
+          "market_id": "Store identifier for your preferred EDEKA or Netto Marken-Discount market.",
+          "is_netto": "Enable this if the market ID belongs to Netto Marken-Discount instead of EDEKA.",
+          "card_number": "Optional PAYBACK or loyalty card number to display as a scannable QR code."
         }
       },
       "lidl": {
@@ -47,25 +64,85 @@
           "store_key": "Store Key",
           "refresh_token": "Lidl Plus Refresh Token (optional)",
           "card_number": "Loyalty Card Number (optional)"
+        },
+        "data_description": {
+          "country": "Two-letter country code for Lidl regional offers and Lidl Plus (e.g. DE, AT, CH).",
+          "store_key": "Lidl store identifier used to fetch store-specific weekly offers.",
+          "refresh_token": "Optional Lidl Plus OAuth refresh token for coupons, loyalty ID, and receipts.",
+          "card_number": "Optional loyalty card number shown as a QR code if no Lidl Plus ID is fetched."
         }
       },
       "aldi": {
         "title": "Add ALDI Region",
         "data": {
           "region": "ALDI Region (sued / nord)"
+        },
+        "data_description": {
+          "region": "Select ALDI Süd (sued) or ALDI Nord (nord) for weekly flyer offers."
         }
       },
       "norma": {
         "title": "Add Norma Store",
         "data": {
           "market_id": "Store ID",
+          "username": "Norma Account Username (optional)",
+          "password": "Norma Account Password (optional)",
           "card_number": "Loyalty Card Number (optional)"
+        },
+        "data_description": {
+          "market_id": "Store identifier for your Norma branch (defaults to 'default').",
+          "username": "Optional Norma account username/email for personalized offers and coupons.",
+          "password": "Optional Norma account password stored securely in Home Assistant.",
+          "card_number": "Optional Norma loyalty card number to display as a scannable QR code."
         }
       },
       "penny": {
         "title": "Add PENNY eBons",
         "data": {
           "rewe_id": "REWE/PENNY Account ID (optional)"
+        },
+        "data_description": {
+          "rewe_id": "Optional REWE/PENNY customer account ID used to retrieve eBon digital receipts."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Grocery Hub",
+        "description": "Update connection details or settings for this Grocery Hub entry.",
+        "data": {
+          "product_filters": "Watchlist keywords (comma-separated)",
+          "update_interval": "Update interval (hours)",
+          "show_in_sidebar": "Show Grocery Hub in sidebar",
+          "auto_detect_providers": "Auto-include all connected stores",
+          "default_todo_entity": "Default Shopping List (todo.*)",
+          "zip_code": "ZIP Code",
+          "market_id": "Market ID (optional)",
+          "is_netto": "Netto Marken-Discount market",
+          "country": "Country code (e.g. DE, AT, CH)",
+          "store_key": "Store Key",
+          "refresh_token": "Lidl Plus Refresh Token (optional)",
+          "region": "ALDI Region (sued / nord)",
+          "username": "Account Username (optional)",
+          "password": "Account Password (optional)",
+          "rewe_id": "REWE/PENNY Account ID (optional)",
+          "card_number": "Loyalty Card Number (optional)"
+        },
+        "data_description": {
+          "product_filters": "Comma-separated product keywords to track across all supermarkets.",
+          "update_interval": "How often to refresh data from the provider (1–24 hours).",
+          "show_in_sidebar": "Add the Grocery Hub Flyer Catalog panel to the Home Assistant sidebar.",
+          "auto_detect_providers": "Automatically aggregate offers, coupons, and receipts from all configured stores.",
+          "default_todo_entity": "Target todo.* entity used when adding offers to your shopping list.",
+          "zip_code": "German postal code used to locate nearby REWE markets.",
+          "market_id": "Store identifier for your preferred supermarket branch.",
+          "is_netto": "Enable if this market ID belongs to Netto Marken-Discount.",
+          "country": "Two-letter country code for Lidl offers and Lidl Plus.",
+          "store_key": "Lidl store identifier for store-specific offers.",
+          "refresh_token": "Optional Lidl Plus refresh token for coupons and receipts.",
+          "region": "Select ALDI Süd (sued) or ALDI Nord (nord).",
+          "username": "Optional account username for personalized offers.",
+          "password": "Optional account password (leave blank to keep existing password).",
+          "rewe_id": "Optional REWE/PENNY customer account ID for eBon receipts.",
+          "card_number": "Optional loyalty card number shown as a scannable QR code."
         }
       },
       "privacy": {
@@ -75,6 +152,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Confirm that you understand how supermarket APIs and local Home Assistant storage are used.",
+          "sentinel_issues_opt_in": "Optionally forward redacted error diagnostics to HA Sentinel to help improve reliability.",
+          "sentinel_analytics_opt_in": "Optionally share anonymous usage counts (no personal data) via HA Sentinel."
         }
       }
     },
@@ -119,7 +201,29 @@
           "legacy_cleanup_mode": "Legacy entry cleanup (remove / disable / keep)",
           "remove_legacy_marketplace_repos": "Auto-remove legacy repos from HA Marketplace",
           "card_number": "Loyalty Card Number",
-          "auto_activate_coupons": "Auto-activate Lidl Plus coupons"
+          "auto_activate_coupons": "Auto-activate Lidl Plus coupons",
+          "skip_special_coupons": "Skip special selection coupons",
+          "user_token": "User API Token (optional)",
+          "username": "Account Username (optional)",
+          "password": "Account Password (optional)"
+        },
+        "data_description": {
+          "product_filters": "Comma-separated product keywords to monitor for discounts and best-price alerts.",
+          "update_interval": "How often to poll for updated offers, coupons, and receipts (1–24 hours).",
+          "show_in_sidebar": "Display the Grocery Hub Flyer Catalog shortcut in the Home Assistant sidebar.",
+          "auto_detect_providers": "Automatically include offers and receipts from all configured store entries.",
+          "default_todo_entity": "Default Home Assistant todo.* entity used when adding offers to a shopping list.",
+          "sync_receipts_to_finance_hub": "Automatically push newly fetched supermarket receipts to Finance Hub when installed.",
+          "default_view_mode": "Initial panel layout when opening Grocery Hub: simulated flyer flipbook or filterable grid.",
+          "offers_per_page": "Maximum number of offer tiles rendered per simulated flyer page (4–12).",
+          "legacy_cleanup_mode": "How to handle migrated legacy supermarket entries: remove, disable, or keep them.",
+          "remove_legacy_marketplace_repos": "Automatically unregister replaced legacy repositories from HA Marketplace / HACS.",
+          "card_number": "Loyalty or bonus card number rendered as a scannable QR code in the panel.",
+          "auto_activate_coupons": "Automatically activate eligible digital coupons during coordinator refreshes.",
+          "skip_special_coupons": "Do not auto-activate Lidl Plus special selection coupons that require manual choice.",
+          "user_token": "Optional user authentication token for personalized REWE/EDEKA features.",
+          "username": "Optional Norma account username for personalized offers and coupons.",
+          "password": "Optional Norma account password (leave blank to keep existing value)."
         },
         "sections": {
           "github_api": {
@@ -127,6 +231,9 @@
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional fine-grained GitHub PAT used to raise self-update release check rate limits."
             }
           }
         }

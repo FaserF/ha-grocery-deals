@@ -22,6 +22,13 @@
           "show_in_sidebar": "Grocery Hub in Seitenleiste anzeigen",
           "auto_detect_providers": "Alle verbundenen Märkte automatisch einbinden",
           "default_todo_entity": "Standard-Einkaufsliste (todo.*)"
+        },
+        "data_description": {
+          "product_filters": "Kommagetrennte Suchbegriffe für Angebote über alle Supermärkte hinweg (z. B. Butter, Milch, Kaffee).",
+          "update_interval": "Wie oft zusammengefasste Angebote und Auswertungen aktualisiert werden (1–24 Stunden).",
+          "show_in_sidebar": "Fügt den Grocery Hub Blätterkatalog direkt zur Home-Assistant-Seitenleiste hinzu.",
+          "auto_detect_providers": "Bindet Angebote, Coupons und Kassenbons aller eingerichteten Märkte automatisch ein.",
+          "default_todo_entity": "Standard-todo.*-Entität für Angebote, die aus dem Panel zur Einkaufsliste hinzugefügt werden."
         }
       },
       "rewe": {
@@ -30,6 +37,11 @@
           "zip_code": "PLZ",
           "market_id": "Markt-ID (optional)",
           "card_number": "Kunden- / Bonuskartennummer (optional)"
+        },
+        "data_description": {
+          "zip_code": "Deutsche Postleitzahl zur Suche nahegelegener REWE-Märkte und Wochenangebote.",
+          "market_id": "Spezifische REWE-Markt-ID (wwIdent); leer lassen für automatische Auswahl per PLZ.",
+          "card_number": "Optionale REWE-Bonus-/Kundenkartennummer zur Anzeige als scanbarer QR-Code."
         }
       },
       "edeka": {
@@ -38,6 +50,11 @@
           "market_id": "Markt-ID",
           "is_netto": "Netto Marken-Discount Markt",
           "card_number": "PAYBACK- / Kundenkartennummer (optional)"
+        },
+        "data_description": {
+          "market_id": "Filial-ID deines gewünschten EDEKA- oder Netto-Marken-Discount-Markts.",
+          "is_netto": "Aktivieren, wenn die Markt-ID zu Netto Marken-Discount statt zu EDEKA gehört.",
+          "card_number": "Optionale PAYBACK- oder Kundenkartennummer zur Anzeige als scanbarer QR-Code."
         }
       },
       "lidl": {
@@ -47,25 +64,85 @@
           "store_key": "Filialschlüssel",
           "refresh_token": "Lidl Plus Refresh Token (optional)",
           "card_number": "Kundenkartennummer (optional)"
+        },
+        "data_description": {
+          "country": "Zweistelliger Ländercode für regionale Lidl-Angebote und Lidl Plus (z. B. DE, AT, CH).",
+          "store_key": "Lidl-Filialschlüssel zum Abruf filialspezifischer Wochenangebote.",
+          "refresh_token": "Optionaler Lidl-Plus-OAuth-Refresh-Token für Coupons, Treue-ID und Kassenbons.",
+          "card_number": "Optionale Kundenkartennummer als QR-Code, falls keine Lidl-Plus-ID abgerufen wird."
         }
       },
       "aldi": {
         "title": "ALDI Region hinzufügen",
         "data": {
           "region": "ALDI Region (sued / nord)"
+        },
+        "data_description": {
+          "region": "Wähle ALDI Süd (sued) oder ALDI Nord (nord) für wöchentliche Prospektangebote."
         }
       },
       "norma": {
         "title": "Norma Filiale hinzufügen",
         "data": {
           "market_id": "Filial-ID",
+          "username": "Norma Benutzername (optional)",
+          "password": "Norma Passwort (optional)",
           "card_number": "Kundenkartennummer (optional)"
+        },
+        "data_description": {
+          "market_id": "Filial-ID deiner Norma-Filiale (Standard: 'default').",
+          "username": "Optionaler Norma-Benutzername bzw. E-Mail für personalisierte Angebote und Coupons.",
+          "password": "Optionales Norma-Passwort, sicher in Home Assistant gespeichert.",
+          "card_number": "Optionale Norma-Kundenkartennummer zur Anzeige als scanbarer QR-Code."
         }
       },
       "penny": {
         "title": "PENNY eBons hinzufügen",
         "data": {
           "rewe_id": "REWE/PENNY Konto-ID (optional)"
+        },
+        "data_description": {
+          "rewe_id": "Optionale REWE/PENNY-Kundenkonto-ID zum Abruf digitaler eBon-Kassenbons."
+        }
+      },
+      "reconfigure": {
+        "title": "Grocery Hub neu konfigurieren",
+        "description": "Aktualisiere Verbindungsdaten oder Einstellungen für diesen Grocery-Hub-Eintrag.",
+        "data": {
+          "product_filters": "Watchlist-Suchbegriffe (kommagetrennt)",
+          "update_interval": "Aktualisierungsintervall (Stunden)",
+          "show_in_sidebar": "Grocery Hub in Seitenleiste anzeigen",
+          "auto_detect_providers": "Alle verbundenen Märkte automatisch einbinden",
+          "default_todo_entity": "Standard-Einkaufsliste (todo.*)",
+          "zip_code": "PLZ",
+          "market_id": "Markt-ID (optional)",
+          "is_netto": "Netto Marken-Discount Markt",
+          "country": "Ländercode (z. B. DE, AT, CH)",
+          "store_key": "Filialschlüssel",
+          "refresh_token": "Lidl Plus Refresh Token (optional)",
+          "region": "ALDI Region (sued / nord)",
+          "username": "Benutzername (optional)",
+          "password": "Passwort (optional)",
+          "rewe_id": "REWE/PENNY Konto-ID (optional)",
+          "card_number": "Kundenkartennummer (optional)"
+        },
+        "data_description": {
+          "product_filters": "Kommagetrennte Suchbegriffe für Angebote über alle Supermärkte hinweg.",
+          "update_interval": "Wie oft Daten vom Anbieter aktualisiert werden (1–24 Stunden).",
+          "show_in_sidebar": "Fügt den Grocery Hub Blätterkatalog zur Home-Assistant-Seitenleiste hinzu.",
+          "auto_detect_providers": "Bindet Angebote, Coupons und Kassenbons aller Märkte automatisch ein.",
+          "default_todo_entity": "Ziel-todo.*-Entität für Angebote, die zur Einkaufsliste hinzugefügt werden.",
+          "zip_code": "Deutsche Postleitzahl zur Suche nahegelegener REWE-Märkte.",
+          "market_id": "Filial-ID deines gewünschten Supermarkts.",
+          "is_netto": "Aktivieren, wenn die Markt-ID zu Netto Marken-Discount gehört.",
+          "country": "Zweistelliger Ländercode für Lidl-Angebote und Lidl Plus.",
+          "store_key": "Lidl-Filialschlüssel für filialspezifische Angebote.",
+          "refresh_token": "Optionaler Lidl-Plus-Refresh-Token für Coupons und Kassenbons.",
+          "region": "Wähle ALDI Süd (sued) oder ALDI Nord (nord).",
+          "username": "Optionaler Benutzername für personalisierte Angebote.",
+          "password": "Optionales Passwort (leer lassen, um das bestehende beizubehalten).",
+          "rewe_id": "Optionale REWE/PENNY-Konto-ID für eBon-Kassenbons.",
+          "card_number": "Optionale Kundenkartennummer als scanbarer QR-Code."
         }
       },
       "privacy": {
@@ -75,6 +152,11 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Bestätige, dass du verstehst, wie Supermarkt-APIs und lokaler Home-Assistant-Speicher genutzt werden.",
+          "sentinel_issues_opt_in": "Leitet optional geschwärzte Fehlerdiagnosen an HA Sentinel weiter, um die Stabilität zu verbessern.",
+          "sentinel_analytics_opt_in": "Teilt optional anonyme Nutzungszähler (ohne personenbezogene Daten) über HA Sentinel."
         }
       }
     },
@@ -119,7 +201,29 @@
           "legacy_cleanup_mode": "Aufräumen alter Einträge (remove / disable / keep)",
           "remove_legacy_marketplace_repos": "Alte Repos automatisch aus HA Marketplace entfernen",
           "card_number": "Kundenkartennummer",
-          "auto_activate_coupons": "Lidl Plus Coupons automatisch aktivieren"
+          "auto_activate_coupons": "Lidl Plus Coupons automatisch aktivieren",
+          "skip_special_coupons": "Spezial-Auswahlcoupons überspringen",
+          "user_token": "Benutzer-API-Token (optional)",
+          "username": "Benutzername (optional)",
+          "password": "Passwort (optional)"
+        },
+        "data_description": {
+          "product_filters": "Kommagetrennte Suchbegriffe für Rabatt- und Bestpreis-Überwachung.",
+          "update_interval": "Wie oft nach aktualisierten Angeboten, Coupons und Kassenbons gesucht wird (1–24 Stunden).",
+          "show_in_sidebar": "Zeigt den Grocery-Hub-Blätterkatalog als Eintrag in der Seitenleiste.",
+          "auto_detect_providers": "Bindet Angebote und Kassenbons aller eingerichteten Märkte automatisch ein.",
+          "default_todo_entity": "Standard-todo.*-Entität für Angebote, die zur Einkaufsliste hinzugefügt werden.",
+          "sync_receipts_to_finance_hub": "Überträgt neue Kassenbons automatisch an Finance Hub, sofern installiert.",
+          "default_view_mode": "Startansicht beim Öffnen von Grocery Hub: Blätterkatalog oder filterbares Raster.",
+          "offers_per_page": "Maximale Anzahl an Angebotskacheln pro simulierter Prospektseite (4–12).",
+          "legacy_cleanup_mode": "Umgang mit migrierten alten Supermarkt-Einträgen: entfernen, deaktivieren oder behalten.",
+          "remove_legacy_marketplace_repos": "Entfernt ersetzte alte Repositories automatisch aus HA Marketplace / HACS.",
+          "card_number": "Kunden- oder Bonuskartennummer, die als scanbarer QR-Code angezeigt wird.",
+          "auto_activate_coupons": "Aktiviert verfügbare digitale Coupons automatisch bei jeder Aktualisierung.",
+          "skip_special_coupons": "Überspringt Lidl-Plus-Spezialcoupons mit manueller Auswahl bei der Auto-Aktivierung.",
+          "user_token": "Optionaler Authentifizierungs-Token für personalisierte REWE/EDEKA-Funktionen.",
+          "username": "Optionaler Norma-Benutzername für personalisierte Angebote und Coupons.",
+          "password": "Optionales Norma-Passwort (leer lassen, um den aktuellen Wert beizubehalten)."
         },
         "sections": {
           "github_api": {
@@ -127,6 +231,9 @@
             "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
             "data": {
               "github_token": "GitHub Personal Access Token (optionales Override)"
+            },
+            "data_description": {
+              "github_token": "Optionaler GitHub-PAT für höhere Rate-Limits bei Self-Update-Prüfungen."
             }
           }
         }
