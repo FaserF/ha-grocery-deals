@@ -74,3 +74,55 @@ async def test_options_flow_hub(hass: HomeAssistant) -> None:
     )
     assert result2["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert result2["data"][CONF_PRODUCT_FILTERS] == ["Butter", "Kaffee"]
+
+
+@pytest.mark.asyncio
+async def test_reconfigure_flow_hub(hass: HomeAssistant) -> None:
+    """Test reconfiguring the central Grocery Hub entry."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_PROVIDER_TYPE: PROVIDER_HUB},
+        options={CONF_PRODUCT_FILTERS: ["Butter"]},
+    )
+    entry.add_to_hass(hass)
+
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] == data_entry_flow.FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+
+    result2 = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={
+            CONF_PRODUCT_FILTERS: "Milch, Hafer",
+            CONF_SHOW_IN_SIDEBAR: False,
+        },
+    )
+    assert result2["type"] == data_entry_flow.FlowResultType.ABORT
+    assert result2["reason"] == "reconfigure_successful"
+    assert entry.options[CONF_PRODUCT_FILTERS] == ["Milch", "Hafer"]
+    assert entry.options[CONF_SHOW_IN_SIDEBAR] is False
+
+
+@pytest.mark.asyncio
+async def test_reconfigure_flow_provider(hass: HomeAssistant) -> None:
+    """Test reconfiguring a supermarket provider entry."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="REWE (10115)",
+        data={CONF_PROVIDER_TYPE: "rewe", "zip_code": "10115", "market_id": ""},
+    )
+    entry.add_to_hass(hass)
+
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] == data_entry_flow.FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+
+    result2 = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={"zip_code": "80331", "market_id": "424242", "card_number": ""},
+    )
+    assert result2["type"] == data_entry_flow.FlowResultType.ABORT
+    assert result2["reason"] == "reconfigure_successful"
+    assert entry.data["zip_code"] == "80331"
+    assert entry.data["market_id"] == "424242"
+    assert entry.title == "REWE (424242)"

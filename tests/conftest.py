@@ -22,8 +22,16 @@ if sys.platform == "win32":
 
 
 @pytest.fixture(autouse=True)
-async def enable_custom_integrations(hass):
+async def enable_custom_integrations(hass, monkeypatch):
     """Enable custom integrations and mark frontend/panel_custom loaded in tests."""
     hass.data.pop("custom_components", None)
     hass.config.components.add("frontend")
     hass.config.components.add("panel_custom")
+
+    async def _noop_fetch(*_args, **_kwargs):
+        return None
+
+    monkeypatch.setattr(
+        "custom_components.grocery_hub.self_update_base.async_fetch_github_release",
+        _noop_fetch,
+    )
