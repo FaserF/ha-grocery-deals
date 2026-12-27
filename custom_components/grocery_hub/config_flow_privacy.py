@@ -3,12 +3,9 @@
 
 from __future__ import annotations
 
-import logging
 import re
 from pathlib import Path
 from typing import Any
-
-_LOGGER = logging.getLogger(__name__)
 
 _TWO_PART_TLDS = frozenset({"co.uk", "org.uk", "com.au", "co.jp", "co.nz", "com.br"})
 _TIMEDELTA_RE = re.compile(
@@ -203,12 +200,7 @@ def _extract_frequency(
                 continue
             try:
                 text = fpath.read_text(encoding="utf-8", errors="ignore")
-            except OSError as exc:
-                _LOGGER.debug(
-                    "Skipping unreadable file %s while inferring frequency: %s",
-                    fpath,
-                    exc,
-                )
+            except OSError:
                 continue
             td_match = _TIMEDELTA_RE.search(text)
             if td_match:
@@ -273,10 +265,26 @@ def build_sentinel_status_hint(
             else "✅ **HA Sentinel detected:** Optional choices below sync automatically with your local HA Sentinel instance."
         )
     return (
-        "ℹ️ **Optionaler Begleiter (`FaserF/ha-sentinel`):** Keine Diagnose- oder Nutzungsdaten verlassen Home Assistant, solange du unten nicht zustimmst **und** die optionale Open-Source-Integration [HA Sentinel](https://github.com/FaserF/ha-sentinel) via HACS installiert hast."
+        "ℹ️ **Optionaler Begleiter (`FaserF/ha-sentinel`):** Keine Diagnose- oder Nutzungsdaten verlassen Home Assistant, solange du unten nicht zustimmst **und** die optionale Open-Source-Integration [HA Sentinel](https://faserf.github.io/ha-sentinel/) via HACS installiert hast."
         if is_de
-        else "ℹ️ **Optional Companion (`FaserF/ha-sentinel`):** Nothing leaves Home Assistant unless you opt in below **and** install the optional open-source [HA Sentinel](https://github.com/FaserF/ha-sentinel) integration via HACS."
+        else "ℹ️ **Optional Companion (`FaserF/ha-sentinel`):** Nothing leaves Home Assistant unless you opt in below **and** install the optional open-source [HA Sentinel](https://faserf.github.io/ha-sentinel/) integration via HACS."
     )
+
+
+def build_ecosystem_companion_hint(
+    companions: list[tuple[str, str]],
+    *,
+    store_url: str = "https://faserf.github.io/hassio-addons/store/",
+    lang: str = "en",
+) -> str:
+    """Return a concise ConfigFlow hint linking paired FaserF apps/integrations."""
+    if not companions:
+        return ""
+    is_de = lang.lower().startswith("de")
+    links = " · ".join(f"[{label}]({url})" for label, url in companions)
+    if is_de:
+        return f"🌐 **FaserF-Ökosystem:** {links} · [Alle HA Apps & Integrationen]({store_url})"
+    return f"🌐 **FaserF Ecosystem:** {links} · [All HA Apps & Integrations]({store_url})"
 
 
 def build_privacy_summary(
