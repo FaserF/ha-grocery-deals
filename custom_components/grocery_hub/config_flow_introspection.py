@@ -11,14 +11,11 @@ from __future__ import annotations
 import ast
 import functools
 import json
-import logging
 import re
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-
-_LOGGER = logging.getLogger(__name__)
 
 _URL_RE = re.compile(
     r"(?:https?|wss?)://([A-Za-z0-9._-]+(?:\.[A-Za-z]{2,}))(?::\d+)?(/[^\s\"'<>`{}\[\]]*)?"
@@ -53,7 +50,7 @@ _IGNORED_HOSTS = (
     "example.com",
     "localhost",
     "127.0.0.1",
-    "0.0.0.0",
+    "0.0.0.0",  # nosec B104 - denylist entry, not a socket bind
     "w3.org",
     "schemas.xmlsoap.org",
     "json-schema.org",
@@ -144,16 +141,11 @@ def _package_fingerprint(pkg: Path) -> str:
         for pyf in sorted(pkg.rglob("*.py")):
             if "__pycache__" in pyf.parts or pyf.name in _SKIP_PY_FILES:
                 continue
-            try:
+            with suppress(OSError):
                 st = pyf.stat()
                 parts.append(
                     f"{pyf.relative_to(pkg).as_posix()}:{st.st_mtime_ns}:{st.st_size}"
                 )
-            except OSError as exc:
-                _LOGGER.debug(
-                    "Skipping unreadable file %s during fingerprint: %s", pyf, exc
-                )
-                continue
     return "|".join(parts)
 
 
@@ -235,10 +227,7 @@ def _introspect_cached(pkg_str: str, _fingerprint: str) -> dict[str, Any]:
                 continue
             try:
                 text = pyf.read_text(encoding="utf-8", errors="ignore")
-            except OSError as exc:
-                _LOGGER.debug(
-                    "Skipping unreadable file %s during introspection: %s", pyf, exc
-                )
+            except OSError:
                 continue
             try:
                 code_strings, container_strings = _collect_code_strings(ast.parse(text))
