@@ -240,12 +240,11 @@ class ReweProviderCoordinator(BaseGroceryProviderCoordinator):
                 if resolved:
                     self.market_id = resolved
                     _LOGGER.info(
-                        "REWE resolved market_id=%s from zip_code=%s",
+                        "REWE resolved market_id=%s from configured zip_code",
                         resolved,
-                        self.zip_code,
                     )
         except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("REWE market_search(%s) failed: %s", self.zip_code, err)
+            _LOGGER.warning("REWE market_search failed for configured zip_code: %s", err)
         return self.market_id
 
     async def _async_update_data(self) -> dict[str, Any]:
